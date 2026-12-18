@@ -233,12 +233,14 @@ def main():
         cert = json.load(fh)
 
     r1a = eval_d3_householder_hp()
-    assert abs(mp.mpf(r1a["witness_ab_ac"]) - parse_arb_mid(cert["theorem1a"]["val_str"])) < mp.mpf("1e-18")
+    assert abs(mp.mpf(r1a["witness_ab_ac"]) - parse_arb_mid(cert["theorem1a"]["val_str"])) < mp.mpf("1e-45")
+    assert mp.mpf(cert["theorem1a"]["opt_lo"]) < mp.mpf(r1a["opt_pair"]) < mp.mpf(cert["theorem1a"]["opt_hi"])
     print(f"[HP 1a] d=3 Householder witness = {r1a['witness_ab_ac'][:22]}, opt = {r1a['opt_pair'][:22]}")
 
     r1b = eval_d3_kgm9_hp()
-    assert abs(mp.mpf(r1b["w9_ab"]) - parse_arb_mid(cert["theorem1b"]["w9_ab_str"])) < mp.mpf("1e-18")
-    assert abs(mp.mpf(r1b["w9_ac"]) - parse_arb_mid(cert["theorem1b"]["w9_ac_str"])) < mp.mpf("1e-18")
+    assert abs(mp.mpf(r1b["w9_ab"]) - parse_arb_mid(cert["theorem1b"]["w9_ab_str"])) < mp.mpf("1e-45")
+    assert abs(mp.mpf(r1b["w9_ac"]) - parse_arb_mid(cert["theorem1b"]["w9_ac_str"])) < mp.mpf("1e-45")
+    assert mp.mpf(cert["theorem1b"]["opt_lo"]) < mp.mpf(r1b["opt_balanced"]) < mp.mpf(cert["theorem1b"]["opt_hi"])
     print(f"[HP 1b] d=3 KGM9 witness: AB={r1b['w9_ab'][:22]}, AC={r1b['w9_ac'][:22]}, opt={r1b['opt_balanced'][:22]}")
 
     small_hp = {}
@@ -246,8 +248,8 @@ def main():
         W = [[mp.mpf(x) for x in row] for row in W_SMALL_D[d]]
         eab, eac = eval_opp_shift_matrix_hp(d, W)
         assert eab > 2 and eac > 2
-        assert abs(eab - parse_arb_mid(cert["theorem2"]["small_d"][str(d)]["ab"])) < mp.mpf("1e-16")
-        assert abs(eac - parse_arb_mid(cert["theorem2"]["small_d"][str(d)]["ac"])) < mp.mpf("1e-16")
+        assert abs(eab - parse_arb_mid(cert["theorem2"]["small_d"][str(d)]["ab"])) < mp.mpf("1e-45")
+        assert abs(eac - parse_arb_mid(cert["theorem2"]["small_d"][str(d)]["ac"])) < mp.mpf("1e-45")
         small_hp[str(d)] = {"ab": mp.nstr(eab, 50), "ac": mp.nstr(eac, 50)}
     print("[HP 2a] All d=4..11 integer witnesses verified to 60 digits & matched FLINT-Arb!")
 
@@ -256,8 +258,8 @@ def main():
         eab, eac = eval_bernstein_d_hp(d)
         assert eab > 2 and eac > 2
         if str(d) in cert["theorem2"]["med_d_samples"]:
-            assert abs(eab - parse_arb_mid(cert["theorem2"]["med_d_samples"][str(d)]["ab"])) < mp.mpf("1e-16")
-            assert abs(eac - parse_arb_mid(cert["theorem2"]["med_d_samples"][str(d)]["ac"])) < mp.mpf("1e-16")
+            assert abs(eab - parse_arb_mid(cert["theorem2"]["med_d_samples"][str(d)]["ab"])) < mp.mpf("1e-45")
+            assert abs(eac - parse_arb_mid(cert["theorem2"]["med_d_samples"][str(d)]["ac"])) < mp.mpf("1e-45")
         med_hp[str(d)] = {"ab": mp.nstr(eab, 50), "ac": mp.nstr(eac, 50)}
     print("[HP 2b] Bernstein deg=5 direct 2D matrix checks (d=12,16,20,30,40,60) verified & matched FLINT-Arb!")
 

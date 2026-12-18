@@ -17,18 +17,18 @@
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
   urlcolor=blue!60!black,
-  pdftitle={Disproof of CGLMP Monogamy in All Dimensions d >= 3 and Unconditional Validation of the Kumari-Ghose-Mann Symmetric-Extendibility Criterion},
+  pdftitle={Simultaneous Violation of the CGLMP\_d Inequality Under Canonical Fourier Measurements and Cyclic Outcome Relabeling},
   pdfauthor={Lluis Eriksson}
 }
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
+\newtheorem{definition}{Definition}
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remark}{Remark}
 
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\Id}{I}
@@ -37,7 +37,7 @@
 \newcommand{\IC}{\mathcal{I}}
 \newcommand{\SWAP}{\mathrm{SWAP}}
 
-\title{\textbf{Disproof of CGLMP Monogamy in All Dimensions $d \ge 3$ and Unconditional Validation of the Kumari-Ghose-Mann Symmetric-Extendibility Criterion}}
+\title{\textbf{Simultaneous Violation of the $\CGLMP_d$ Inequality Under Canonical Fourier Measurements and Cyclic Outcome Relabeling}}
 \author{Lluis Eriksson}
 \date{December 2026}
 
@@ -45,86 +45,132 @@
 \maketitle
 
 \begin{abstract}
-Kumari, Ghose, and Mann (\emph{Phys.\ Rev.\ A} \textbf{96}, 012128, 2017; Section~V) conjectured on the basis of 50\,000 Haar-random three-qutrit pure states that the bipartite Collins-Gisin-Linden-Massar-Popescu ($\CGLMP_3$) Bell inequality is monogamous across the two-qutrit reduced states of every three-qutrit state $\rho_{ABC}$, so that $\BC_{\CGLMP_3}(\rho_{AB}) > 2$ would imply $\BC_{\CGLMP_3}(\rho_{AC}) \le 2$ and $\BC_{\CGLMP_3}(\rho_{BC}) \le 2$, and used this conjecture to infer that $\CGLMP_3$ violation precludes two-symmetric extendibility.
-We resolve both questions unconditionally in every local dimension $d \ge 2$, exposing a sharp structural dichotomy.
-First, for $d = 3$ (Theorem~\ref{thm:d3}), we disprove the monogamy conjecture via two explicit exact algebraic pure-state witnesses: (a) under the rational Householder reflection $U_H = \Id_3 - \frac{2}{3}J_3 \in O(3, \mathbb{Q})$ on Alice's $AC$ observables, a single-digit integer pure three-qutrit state $|\tilde\psi_3\rangle$ ($\|w_{27}\|^2 = 352$) achieves exact simultaneous violation $\IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = (97 + 46\sqrt{3})/88 = 2.00766292\dots > 2$ (certified by $3 \cdot 46^2 = 6348 > 6241 = 79^2$) with exact twisted symmetry $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3) \ne \rho_{AB}$, while the eigenstate optimum reaches $2.02081521\dots$; and (b) strictly inside Kumari, Ghose, and Mann's own 12-angle diagonal-phase Fourier measurement family, a 9-term integer pure state supported on $a \equiv b + c \pmod{3}$ achieves exact simultaneous violation $\IC_3(\rho_{AB}) = (144 + 84\sqrt{3})/143 = 2.02442145\dots > 2$ and exact rational $\IC_3(\rho_{AC}) = 288/143 = 2.01398601\dots > 2$ (optimum $2.02506504\dots$).
-Second, for every integer $d \ge 4$ (Theorem~\ref{thm:alld}), we disprove $\CGLMP_d$ monogamy unconditionally even when Alice performs the \emph{exact same two physical canonical Fourier observables} $(A_1, A_2)$ for both Bob and Charlie and merely applies the opposite outcome relabeling $A_1' = (A_1 - 1) \bmod d$, $A_2' = (A_2 + 1) \bmod d$ against Charlie: we exhibit 8 explicit integer matrices for $4 \le d \le 11$ and one explicit degree-5 integer Bernstein polynomial $P_{\deg 5}(x, y)$ for all $d \ge 12$, certified via exact Faulhaber one-dimensional reduction and FLINT-Arb ball arithmetic for all $d \ge d_0 = 78$ and directly for all $4 \le d \le 77$.
-Third, for every $d \ge 2$ (Theorem~\ref{thm:dichotomy}), we prove via operator-level regrouping that shared Alice observables with identical outcome labeling satisfy $B_{AB} + B_{AC} \preceq 4\Id$, which unconditionally validates Kumari, Ghose, and Mann's intended symmetric-extendibility criterion for all $d \ge 2$: every two-symmetrically extendible two-qudit state ($\rho_{AB} = \rho_{AC}$) satisfies $\BC_{\CGLMP_d}(\rho_{AB}) \le 2$.
-All exact algebraic theorems for $d = 3$ and the shared-settings and classical-bound foundations are machine-checked in Pure-Init Lean~4.36.0 (standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$), while all finite-dimension and continuum-tail bounds for $d \ge 4$ are certified without floating-point arithmetic in FLINT-Arb.
+Kumari, Ghose, and Mann (\emph{Phys.\ Rev.\ A} \textbf{96}, 012128, 2017; Section~V) conjectured on the basis of numerical sampling that the bipartite Collins-Gisin-Linden-Massar-Popescu ($\CGLMP_3$) Bell inequality is monogamous across the two-qutrit reduced states of every three-qutrit state $\rho_{ABC}$ within their 12-angle diagonal-phase Fourier family, and used this conjecture to motivate symmetric non-extendibility from $\CGLMP_3$ violation.
+While an exact three-qutrit refutation of that conjecture was publicly recorded in October~2026 (TruReturing dossier), and unrestricted higher-dimensional non-monogamy then follows via degenerate subspace embeddings, we establish here a substantially stronger all-dimensional construction using \emph{only} full-rank canonical $d$-dimensional Fourier measurements and identical physical observables on Alice.
+
+First, for every integer $d \ge 4$ (Theorem~\ref{thm:alld}), we construct explicit pure three-qudit states $|\widehat{\Psi}_d\rangle \in (\mathbb{C}^d)^{\otimes 3}$ achieving simultaneous strict violation $\IC_d^{\mathrm{can}}(\rho_{AB}) > 2$ and $\IC_d^{\mathrm{opp}}(\rho_{AC}) > 2$ when all three parties measure the canonical $d$-outcome Fourier observables of Collins et al., Alice performs the \emph{exact same two physical measurements} $(A_1, A_2)$ for both partners, and Alice merely applies the opposite cyclic outcome relabeling $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$ against Charlie.
+Eight explicit integer matrices cover $4 \le d \le 11$, and a single fixed degree-5 integer Bernstein polynomial $P_{\deg 5}(x, y)$ sampled on the midpoint grid covers all $d \ge 12$, certified via exact symbolic Faulhaber one-dimensional reduction and 80-digit FLINT-Arb ball arithmetic for all $d \ge d_0 = 78$ and directly for all $4 \le d \le 77$.
+Second, for $d = 3$ (Theorem~\ref{thm:d3}), we present two independent exact algebraic witnesses: a single-digit integer state ($\|w_{27}\|^2 = 352$) under the rational Householder involution $U_H = \Id_3 - \frac{2}{3}J_3 \in O(3, \mathbb{Q})$ achieving $\IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = (97 + 46\sqrt{3})/88 = 2.00766292\dots > 2$ with twisted reduced-state symmetry $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3) \ne \rho_{AB}$, and a 9-term integer state inside the original 12-angle family achieving $\IC_3(\rho_{AB}) = (144 + 84\sqrt{3})/143 > 2$ and $\IC_3(\rho_{AC}) = 288/143 > 2$, accompanied by rigorous FLINT-Arb interval Cholesky enclosures for the corresponding fixed-setting optima.
+Third, we synthesize the exact structural boundary separating $d = 2$ from $d \ge 3$ (Theorem~\ref{thm:dichotomy}), presenting a direct operator derivation of shared-labeling monogamy (building on Pawlowski and Brukner) together with its covariance hypothesis for common shifts, the all-$d$ symmetric-extendibility consequence already implied by Terhal, Doherty, and Schwab, and the independent-setting qubit bound of Cheng and Hall.
+Across our verification repository, Pure-Init Lean~4.36.0 (standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$) formally checks the finite integer and $\mathbb{Z}[\sqrt{3}]$ algebraic certificates for $d = 3$, elementary regrouping implications, and finite LHV bounds ($d = 2, 3, 4$), while SymPy, 80-digit FLINT-Arb ball arithmetic, 60-digit \texttt{mpmath}, and \texttt{pytest} certify the raw complex projector derivations, spectral enclosures, direct classical outcome relabeling, and all-$d \ge 4$ analytic tail bounds.
 \end{abstract}
 
-\section{Introduction and Main Results}
+\section{Introduction, Prior Art, and Main Results}
 \label{sec:intro}
 
-A bipartite quantum state $\rho_{AB}$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ is \emph{two-symmetrically extendible} (often called symmetrically extendible) if there exists a tripartite state $\rho_{ABC}$ on $(\mathbb{C}^d)^{\otimes 3}$ such that its two reduced density matrices satisfy $\rho_{AB} = \Tr_C(\rho_{ABC}) = \Tr_B(\rho_{ABC}) = \rho_{AC}$~\cite{Terhal2003,Chen2014}.
-Symmetric extendibility is a foundational tool in entanglement detection, one-way quantum key distribution, and the characterization of anti-degradable channels~\cite{Doherty2004,Navascues2009,Brandao2012}.
-While Chen et al.~\cite{Chen2014} established a closed-form necessary and sufficient criterion for two-qubit ($d = 2$) states, analytical tests for higher-dimensional ($d \ge 3$) states remain scarce.
+A bipartite quantum state $\rho_{AB}$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ is \emph{two-symmetrically extendible} (or symmetrically extendible) if there exists a tripartite state $\rho_{ABC}$ on $(\mathbb{C}^d)^{\otimes 3}$ whose reduced density matrices satisfy $\rho_{AB} = \Tr_C(\rho_{ABC}) = \Tr_B(\rho_{ABC}) = \rho_{AC}$~\cite{Terhal2003,Chen2014}.
+Symmetric extendibility plays a central role in entanglement detection, one-way quantum key distribution, and anti-degradable channels~\cite{Doherty2004,Navascues2009,Brandao2012}.
+While Chen et al.~\cite{Chen2014} obtained a closed-form necessary and sufficient test for two-qubit ($d = 2$) states, simple analytical criteria for higher dimensions $d \ge 3$ remain of sustained interest.
 
-In a widely cited study, Kumari, Ghose, and Mann~\cite{Kumari2017} connected symmetric extendibility to the monogamy of Bell inequalities.
-Using the exact monogamy of the two-qubit Clauser-Horne-Shimony-Holt (CHSH) inequality~\cite{Scarani2001,Toner2009}, they proved (Theorem~2 of~\cite{Kumari2017}) that no two-qubit state violating CHSH admits a symmetric extension, and generalized this implication (Theorem~3 of~\cite{Kumari2017}) to show that if a bipartite $d$-dimensional Bell inequality is monogamous across the three reduced pairs $(\rho_{AB}, \rho_{BC}, \rho_{AC})$ of every three-qudit state $\rho_{ABC}$, then violating it is a sufficient condition for the non-existence of a symmetric extension.
-In Section~V of~\cite{Kumari2017}, they studied the two-qutrit Collins-Gisin-Linden-Massar-Popescu ($\CGLMP_3$) Bell inequality~\cite{Collins2002,Acin2002}, sampled $50\,000$ Haar-random three-qutrit pure states (their Fig.~4) together with two one-parameter families (their Eqs.~(27) and~(28)), and found no state for which more than one reduced pair exceeded the local hidden variable (LHV) bound $2$.
-On this numerical basis, they formulated the following conjecture (Abstract, Section~I, and Section~V of~\cite{Kumari2017}):
+\subsection{The Kumari-Ghose-Mann Conjecture and Measurement Domains}
+
+Kumari, Ghose, and Mann~\cite{Kumari2017} investigated Bell-inequality monogamy as a practical sufficient test for symmetric non-extendibility.
+For two-qubit states, combining symmetric extendibility with two-qubit Clauser-Horne-Shimony-Holt (CHSH) monogamy~\cite{Scarani2001,Toner2009} yields a sufficient condition for non-extendibility (Theorem~2 of~\cite{Kumari2017}), and Theorem~3 of~\cite{Kumari2017} observes that any monogamous bipartite Bell inequality yields an analogous criterion in dimension $d$.
+In Section~V of~\cite{Kumari2017}, they examined the two-qutrit Collins-Gisin-Linden-Massar-Popescu ($\CGLMP_3$) correlation functional $\IC_3(\rho)$~\cite{Collins2002,Acin2002} maximized over their 12-angle diagonal-phase Fourier measurement family (\cite[Eqs.~(5) to~(7)]{Kumari2017}, arXiv v2 numbering).
+To keep optimization domains strictly separated, we define for any two-qudit state $\rho$ on $\mathbb{C}^d \otimes \mathbb{C}^d$:
+\begin{equation}
+\label{eq:domains}
+\begin{aligned}
+\BC_{\mathrm{KGM}}(\rho) &:= \sup_{\text{12-angle family}} \IC_3(\rho) \quad (d = 3), \\
+\BC_{\mathrm{PVM}}(\rho) &:= \sup_{\text{all projective PVMs}} \IC_d(\rho),
+\qquad
+\BC_{\mathrm{POVM}}(\rho) := \sup_{\text{all POVMs}} \IC_d(\rho),
+\end{aligned}
+\end{equation}
+so that $\BC_{\mathrm{KGM}}(\rho) \le \BC_{\mathrm{PVM}}(\rho) \le \BC_{\mathrm{POVM}}(\rho)$ at $d = 3$.
+Based on sampling $50\,000$ Haar-random three-qutrit pure states (\cite[Fig.~1]{Kumari2017}) together with two one-parameter families (\cite[Eqs.~(34a) and~(34b)]{Kumari2017}), Kumari, Ghose, and Mann conjectured (\cite[Eq.~(35)]{Kumari2017}):
 \begin{quote}
-\emph{Conjecture (Kumari, Ghose, and Mann, 2017).} The bipartite $\CGLMP_3$ inequality is monogamous on all three-qutrit states $\rho_{ABC}$:
+\emph{Conjecture (Kumari, Ghose, and Mann, 2017).} The bipartite $\CGLMP_3$ inequality over the 12-angle diagonal-phase family is monogamous on all three-qutrit states $\rho_{ABC}$:
 \begin{equation}
 \label{eq:kgm-conj}
-\BC_{\CGLMP_3}(\rho_{AB}) > 2 \;\Longrightarrow\; \BC_{\CGLMP_3}(\rho_{AC}) \le 2 \quad \text{and} \quad \BC_{\CGLMP_3}(\rho_{BC}) \le 2,
+\BC_{\mathrm{KGM}}(\rho_{AB}) > 2 \;\Longrightarrow\; \BC_{\mathrm{KGM}}(\rho_{AC}) \le 2 \quad \text{and} \quad \BC_{\mathrm{KGM}}(\rho_{BC}) \le 2,
 \end{equation}
-where $\BC_{\CGLMP_d}(\rho) := \sup \IC_d(\rho)$ maximizes the $\CGLMP_d$ correlation functional over local $d$-outcome projective measurements (and in particular over the 12-angle diagonal-phase Fourier family of~\cite[Eqs.~(6) to~(8)]{Kumari2017} when $d = 3$).
+and analogously for any permutation of $(A, B, C)$.
 \end{quote}
+Because $\BC_{\mathrm{KGM}}(\rho) \le \BC_{\mathrm{PVM}}(\rho)$, refuting~\eqref{eq:kgm-conj} inside the restricted 12-angle family simultaneously disproves the unrestricted projective and POVM versions, whereas a witness outside the 12-angle family only disproves the unrestricted domain $\BC_{\mathrm{PVM}}$.
 
-In this paper, we settle this conjecture and its natural higher-dimensional generalization completely for all local dimensions $d \ge 2$.
-Our main results establish a sharp structural dichotomy: $\CGLMP_d$ monogamy is \emph{false} in every dimension $d \ge 3$ (even within Kumari, Ghose, and Mann's restricted 12-angle family at $d = 3$, and even when Alice uses the exact same two physical measurements for both partners at every $d \ge 4$), whereas Kumari, Ghose, and Mann's intended symmetric-extendibility criterion is \emph{true} unconditionally in every dimension $d \ge 2$.
+\subsection{Related Work and Scope of Contributions}
 
-\begin{theorem}[Unconditional Disproof of $\CGLMP_3$ Monogamy]
-\label{thm:d3}
-Conjecture~\eqref{eq:kgm-conj} of Kumari, Ghose, and Mann~\cite{Kumari2017} is false. Specifically, there exist explicit pure three-qutrit states $|\psi\rangle_{ABC} \in (\mathbb{C}^3)^{\otimes 3}$ whose two-qutrit reduced states $\rho_{AB}$ and $\rho_{AC}$ simultaneously violate $\IC_3 \le 2$:
+Four prior results frame the exact scope and novelty of the present work:
 \begin{enumerate}
-\item[(a)] \textbf{Twisted-symmetric Householder witness.} Let $B_3^{\mathrm{can}}$ be the canonical $\CGLMP_3$ Bell operator of~\cite{Collins2002,Acin2002}, let $U_H := \Id_3 - \frac{2}{3}J_3 \in O(3, \mathbb{Q})$ be the rational Householder reflection, and set $S := U_H \otimes \SWAP_{BC}$. Using $B_{AB} = B_3^{\mathrm{can}} \otimes \Id_3$ on $AB$ and the $U_H$-rotated Alice measurements $B_{AC}(U_H) = S (B_3^{\mathrm{can}} \otimes \Id_3) S$ on $AC$, the explicit single-digit integer pure state $|\tilde\psi_3\rangle = \frac{1}{\sqrt{352}}\sum_{a,b,c=0}^{2} w_{27}(a,b,c)|a,b,c\rangle$ (listed in Section~\ref{sec:d3} and Appendix~\ref{app:witnesses}) satisfies $S|\tilde\psi_3\rangle = |\tilde\psi_3\rangle$, yields exact twisted-symmetric reduced states $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3) \ne \rho_{AB}$, and achieves
+\item \emph{Earlier exact three-qutrit refutation.} An exact refutation of the original three-qutrit conjecture~\eqref{eq:kgm-conj} inside the 12-angle family was publicly recorded in October~2026 in the TruReturing research dossier~\cite{TruReturing2026}, exhibiting a sparse integer state of squared norm $20$ achieving $\IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = \frac{1}{2} + \frac{14\sqrt{3}}{15} \approx 2.1166 > 2$. Our two $d = 3$ witnesses in Theorem~\ref{thm:d3} are independent constructions highlighting complementary algebraic mechanisms: a rational Householder involution $U_H \in O(3, \mathbb{Q})$ inducing exact twisted reduced-state symmetry $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3)$ (Theorem~\ref{thm:d3}(a)), and an explicit rational/$\mathbb{Q}(\sqrt{3})$ witness supported on the 9-dimensional modular sector $\mathcal{V}_3$ inside $\BC_{\mathrm{KGM}}$ (Theorem~\ref{thm:d3}(b)).
+\item \emph{Degenerate outcome embeddings vs.\ full-rank canonical Fourier measurements.} Once any $m$-outcome simultaneous violation is known (e.g., $m = 3$), unrestricted non-monogamy for all $d \ge m$ follows elementarily by embedding the $m$-dimensional state and measurements into $\mathbb{C}^d$ and padding the remaining $d - m$ outcomes with zero-probability or orthogonal effects; the modular residue representation of $\IC_d$ yields the exact scaling identity
+\begin{equation}
+\label{eq:embedding-identity}
+\IC_d - 2 = \frac{d(m - 1)}{m(d - 1)}\,(\IC_m - 2),
+\end{equation}
+which remains strictly positive for all $d \ge m$ (relatedly, Brunner and Vertesi~\cite{Brunner2012} constructed three-qutrit states with independently CHSH-violating marginals when binary coarse-graining and degenerate effects are permitted). Crucially, however, such subspace embeddings rely on degenerate or subspace-restricted POVMs and partner-dependent measurement bases. They do \emph{not} produce simultaneous violations under full-rank canonical $d$-dimensional Fourier measurements, nor with identical physical observables on Alice.
+\item \emph{Canonical Fourier Bell kernel.} The closed-form cosine kernel $c_d(r) = \frac{2}{(d-1)\cos(\pi r / (2d))}$ for the canonical $\CGLMP_d$ operator (Proposition~\ref{prop:matrix-elements}(i)) was derived previously by Chen et al.~\cite[Eq.~(11)]{Chen2006}; our Proposition~\ref{prop:matrix-elements}(ii) extends that derivation to the opposite cyclic outcome relabeling $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$.
+\item \emph{Foundational monogamy and symmetric-extendibility theorems.} Shared-setting nonsignaling monogamy was established in generality by Pawlowski and Brukner~\cite{Pawlowski2009} (see also Augusiak et al.~\cite{Augusiak2014} for tight nonsignaling $\CGLMP$ relations); the unconditional implication that two-symmetric extendibility precludes violation of \emph{any} two-setting Bell inequality (and thus validates the symmetric-extendibility criterion targeted by~\cite{Kumari2017} for all $d \ge 2$) already follows directly from Theorem~2 of Terhal, Doherty, and Schwab~\cite{Terhal2003}; and three-qubit CHSH monogamy over \emph{independent} measurement settings was proved by Cheng and Hall~\cite[Eq.~(1)]{Cheng2017} (strengthening the shared-Alice-setting relations of Toner and Verstraete~\cite{Toner2006} and Kurzynski et al.~\cite{Kurzynski2011}). Theorem~\ref{thm:dichotomy} synthesizes these foundations with a direct operator proof and clarifies the exact algebraic boundary at $d = 2$ versus $d \ge 3$.
+\end{enumerate}
+
+The principal original contribution of this paper is therefore Theorem~\ref{thm:alld}: for \emph{every} dimension $d \ge 4$, we construct explicit pure three-qudit states violating $\CGLMP_d$ simultaneously on $AB$ and $AC$ under the much more restrictive operational protocol in which all three parties perform \emph{only} the canonical rank-one $d$-dimensional Fourier measurements of Collins et al.~\cite{Collins2002}, Alice performs the \emph{exact same two physical measurements} $(A_1, A_2)$ for both Bob and Charlie, and Alice merely applies the opposite cyclic outcome permutation $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$ when computing $\IC_d(\rho_{AC})$, with a single fixed degree-5 integer Bernstein polynomial covering the entire infinite tail $d \ge 12$.
+
+\subsection{Main Results}
+
+\begin{theorem}[All-$d \ge 4$ Simultaneous Violation Under Canonical Fourier Measurements and Cyclic Outcome Relabeling]
+\label{thm:alld}
+For every integer $d \ge 4$, let Alice perform the canonical $d$-outcome Fourier measurements $(A_1, A_2)$ of~\cite{Collins2002,Acin2002}, let Bob perform $(B_1, B_2)$ and Charlie perform $(C_1, C_2)$ identically to Bob, and let Alice apply the opposite cyclic outcome relabeling
+\begin{equation}
+\label{eq:opp-relabel}
+A_1' := (A_1 + 1)\bmod d, \qquad A_2' := (A_2 - 1)\bmod d
+\end{equation}
+solely as classical post-processing on her recorded outcomes when evaluating $\IC_d(\rho_{AC})$.
+Then for every integer $d \ge 4$, there exists an explicit normalized pure three-qudit state $|\widehat{\Psi}_d\rangle \in (\mathbb{C}^d)^{\otimes 3}$ supported on the $d^2$-dimensional modular subspace $\mathcal{V}_d := \mathrm{span}\{|(b+c)\bmod d, b, c\rangle : 0 \le b, c \le d-1\}$ whose reduced states satisfy
+\begin{equation}
+\label{eq:thm2}
+\IC_d^{\mathrm{can}}(\rho_{AB}) > 2 \qquad \text{and} \qquad \IC_d^{\mathrm{opp}}(\rho_{AC}) > 2.
+\end{equation}
+Concretely,~\eqref{eq:thm2} is realized by eight explicit small-integer $d \times d$ matrices $W^{(d)}$ (Appendix~\ref{app:witnesses}) for $4 \le d \le 11$, and by a single explicit degree-5 integer Bernstein polynomial $P_{\deg 5}(x, y)$ sampled on the midpoint grid $x_b = (b + \frac{1}{2})/d$, $y_c = (c + \frac{1}{2})/d$ for all $d \ge 12$, with certified asymptotic limits
+\[
+\lim_{d\to\infty}\IC_d^{\mathrm{can}}(\rho_{AB}) \in [2.01602 \pm 4.04 \times 10^{-6}], \qquad
+\lim_{d\to\infty}\IC_d^{\mathrm{opp}}(\rho_{AC}) \in [2.00990 \pm 1.26 \times 10^{-5}].
+\]
+Both strict inequalities~\eqref{eq:thm2} are proved analytically via exact Faulhaber reduction and 80-digit FLINT-Arb ball arithmetic for all $d \ge d_0 = 78$, and certified directly in FLINT-Arb for every finite $4 \le d \le 77$.
+\end{theorem}
+
+\begin{theorem}[Independent Exact Three-Qutrit Witnesses and Certified Fixed-Setting Optima]
+\label{thm:d3}
+At $d = 3$, there exist explicit pure three-qutrit states $|\psi\rangle_{ABC} \in (\mathbb{C}^3)^{\otimes 3}$ simultaneously violating $\IC_3 \le 2$ on $\rho_{AB}$ and $\rho_{AC}$:
+\begin{enumerate}
+\item[(a)] \textbf{Twisted-symmetric Householder witness (in $\BC_{\mathrm{PVM}}$).} Let $B_3^{\mathrm{can}}$ be the canonical $\CGLMP_3$ Bell operator~\cite{Collins2002,Acin2002}, let $U_H := \Id_3 - \frac{2}{3}J_3 \in O(3, \mathbb{Q})$ be the rational Householder involution, and set $S := U_H \otimes \SWAP_{BC}$. Using $B_{AB} = B_3^{\mathrm{can}} \otimes \Id_3$ on $AB$ and $B_{AC}(U_H) = S (B_3^{\mathrm{can}} \otimes \Id_3) S$ on $AC$, the explicit single-digit integer pure state $|\tilde\psi_3\rangle = \frac{1}{\sqrt{352}}\sum_{a,b,c=0}^{2} w_{27}(a,b,c)|a,b,c\rangle$ (Section~\ref{sec:d3} and Appendix~\ref{app:witnesses}) satisfies $S|\tilde\psi_3\rangle = |\tilde\psi_3\rangle$, yields twisted-symmetric reduced states $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3) \ne \rho_{AB}$, and achieves
 \begin{equation}
 \label{eq:thm1a}
 \IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = \frac{97 + 46\sqrt{3}}{88} = 2.0076629221\dots > 2,
 \end{equation}
-certified algebraically by $3 \cdot 46^2 = 6348 > 6241 = 79^2$. Within the 8-dimensional $(U_H \otimes \SWAP_{BC}) = +1$ and reversal-antisymmetric invariant subspace, the maximal eigenstate reaches $\IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = 2.0208152100\dots > 2$.
-\item[(b)] \textbf{Witness strictly inside the 12-angle diagonal-phase family.} Restricting strictly to the diagonal-phase Fourier family of~\cite[Eqs.~(6) to~(8)]{Kumari2017} with canonical phases on $AB$ and Alice phases $\tilde\phi_1 = (0, \frac{4\pi}{3}, \frac{\pi}{3})$, $\tilde\phi_2 = (0, 0, \frac{\pi}{3})$ (with canonical Charlie phases) on $AC$, the explicit 9-term pure state $|\psi_3^{\mathrm{KGM}}\rangle = \frac{1}{\sqrt{429}}\sum_{b,c=0}^{2} (-i)^{\delta_{c,1}}\, w_9(b,c)\,|(b+c)\bmod 3, b, c\rangle$ with $w_9 = (9, 3, 3, 7, 2, -4, 12, 6, -9)$ achieves
+certified algebraically by $3 \cdot 46^2 = 6348 > 6241 = 79^2$. For the fixed operator pair $(B_{AB}, B_{AC}(U_H))$, the global maximum of $\frac{1}{2}\langle B_{AB} + B_{AC}(U_H)\rangle$ over all unit vectors in $\mathbb{C}^{27}$ is attained in the 8-dimensional $(S = +1, R = -1)$ sector and satisfies the FLINT-Arb Cholesky enclosure $\frac{1}{2}\lambda_{\max}(H_3) \in [2.02081520998468,\, 2.02081520998469]$.
+\item[(b)] \textbf{Modular-sector witness strictly inside the 12-angle family $\BC_{\mathrm{KGM}}$.} Restricting strictly to the 12-angle diagonal-phase Fourier family~\cite[Eqs.~(5) to~(7)]{Kumari2017} with canonical phases on $AB$ and Alice phases $\tilde\phi_1 = (0, \frac{4\pi}{3}, \frac{\pi}{3})$, $\tilde\phi_2 = (0, 0, \frac{\pi}{3})$ (with canonical Charlie phases) on $AC$, the explicit 9-term pure state $|\psi_3^{\mathrm{KGM}}\rangle = \frac{1}{\sqrt{429}}\sum_{b,c=0}^{2} (-i)^{\delta_{c,1}}\, w_9(b,c)\,|(b+c)\bmod 3, b, c\rangle$ with $w_9 = (9, 3, 3, 7, 2, -4, 12, 6, -9)$ achieves
 \begin{equation}
 \label{eq:thm1b}
 \IC_3(\rho_{AB}) = \frac{144 + 84\sqrt{3}}{143} = 2.0244214534\dots > 2, \quad
 \IC_3(\rho_{AC}) = \frac{288}{143} = 2.0139860140\dots > 2,
 \end{equation}
-certified by $3 \cdot 84^2 = 21168 > 20164 = 142^2$ and $288 > 286$. The balanced optimum for these fixed rational-$\pi$ phases is $2.0250650377\dots > 2$.
+certified by $3 \cdot 84^2 = 21168 > 20164 = 142^2$ and $288 > 286$, thereby independently refuting Conjecture~\eqref{eq:kgm-conj}. Within the 9-dimensional invariant sector $\mathcal{V}_3$ for these fixed phases, the balanced maximum $\max_{\|v\|=1}\min\{\langle M_{AB}\rangle_v, \langle M_{AC}\rangle_v\}$ satisfies the FLINT-Arb Cholesky enclosure $[2.02506503772190,\, 2.02506503772192]$ (certified at dual weight $t_* = 0.46253048307383$).
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Unconditional Disproof of $\CGLMP_d$ Monogamy for All $d \ge 4$ with Identical Alice Observables]
-\label{thm:alld}
-For every integer $d \ge 4$, $\CGLMP_d$ monogamy fails even when Alice measures the \emph{exact same two physical canonical Fourier observables} $(A_1, A_2)$ for both Bob and Charlie, Bob and Charlie measure the identical canonical Fourier observables $(B_1, B_2)$ and $(C_1, C_2)$, and Alice merely applies the opposite cyclic outcome relabeling $A_1' := (A_1 - 1)\bmod d$ and $A_2' := (A_2 + 1)\bmod d$ when evaluating $\IC_d(\rho_{AC})$.
-Specifically, for every integer $d \ge 4$, there exists an explicit pure three-qudit state $|\Psi_d\rangle \in (\mathbb{C}^d)^{\otimes 3}$ supported on the $d^2$-dimensional subspace $\{|(b+c)\bmod d, b, c\rangle : 0 \le b, c \le d-1\}$ such that
-\begin{equation}
-\label{eq:thm2}
-\IC_d^{\mathrm{can}}(\rho_{AB}) > 2 \qquad \text{and} \qquad \IC_d^{\mathrm{opp}}(\rho_{AC}) > 2.
-\end{equation}
-Concretely,~\eqref{eq:thm2} is achieved by 8 explicit integer $d \times d$ matrices $W^{(d)}$ (Appendix~\ref{app:witnesses}) for $4 \le d \le 11$, and by a single explicit degree-5 integer Bernstein polynomial $P_{\deg 5}(x, y)$ sampled on the midpoint grid $x_b = (b + \frac{1}{2})/d$, $y_c = (c + \frac{1}{2})/d$ for all $d \ge 12$, with rigorous asymptotic limits $\lim_{d\to\infty}\IC_d^{\mathrm{can}}(\rho_{AB}) = 2.01602 \pm 4.04 \times 10^{-6}$ and $\lim_{d\to\infty}\IC_d^{\mathrm{opp}}(\rho_{AC}) = 2.00990 \pm 1.26 \times 10^{-5}$, certified analytically for all $d \ge d_0 = 78$ and directly in FLINT-Arb ball arithmetic for all $4 \le d \le 77$.
-\end{theorem}
-
-\begin{theorem}[All-$d$ Shared-Settings Monogamy and Unconditional Symmetric-Extendibility Criterion]
+\begin{theorem}[Structural Synthesis: Shared-Labeling Monogamy, Symmetric Extendibility, and the $d = 2$ vs.\ $d \ge 3$ Boundary]
 \label{thm:dichotomy}
 Let $d \ge 2$ be any integer.
 \begin{enumerate}
-\item[(a)] \textbf{Same-labeling shared-settings monogamy.} For any two-setting $d$-outcome Bell inequality $\IC(A_1, A_2; B_1, B_2) \le L$ whose classical local bound is $L$ (in particular $\CGLMP_d$ with $L = 2$), whenever Alice uses the same two POVMs $(A_1, A_2)$ with the same outcome labeling (up to a common shift absorbable into Charlie) on both $AB$ and $AC$, the corresponding Bell operators satisfy the operator inequality
+\item[(a)] \textbf{Shared-labeling monogamy and translation-covariant common shifts.}
+\begin{enumerate}
+\item[(i)] For \emph{any} two-setting linear $d$-outcome Bell inequality $\IC(A_1, A_2; B_1, B_2) \le L$ with classical LHV bound $L$, whenever Alice uses the same two POVMs $(A_1, A_2)$ with \emph{identical outcome labeling} against both Bob and Charlie, the Bell operators satisfy (cf.~\cite{Pawlowski2009})
 \begin{equation}
 \label{eq:shared-op}
 B_{AB}(A_1, A_2; B_1, B_2) + B_{AC}(A_1, A_2; C_1, C_2) \;\preceq\; 2L\,\Id.
 \end{equation}
-\item[(b)] \textbf{Unconditional validation of the Kumari-Ghose-Mann criterion for all $d \ge 2$.} Every two-symmetrically extendible two-qudit state $\rho_{AB}$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ satisfies $\BC_{\CGLMP_d}(\rho_{AB}) \le 2$ over all local $d$-outcome POVMs. Equivalently, violation of $\CGLMP_d$ by any two-qudit state is unconditionally a sufficient condition for the non-existence of a two-symmetric extension in every dimension $d \ge 2$.
-\item[(c)] \textbf{Exact $d = 2$ vs.\ $d \ge 3$ dichotomy.} At $d = 2$, $-1 \equiv +1 \pmod{2}$, so the opposite outcome shift $(-1, +1)$ collapses to a common shift absorbable into Charlie, and full CHSH monogamy over independent traceless qubit observables~\cite{Toner2006,Kurzynski2011} forbids any simultaneous violation. For $d \ge 3$, $-1 \not\equiv +1 \pmod{d}$ breaks the shared-labeling obstruction: at $d = 3$ a Householder basis twist or a 12-angle diagonal phase twist yields simultaneous violation, and for every $d \ge 4$ the opposite outcome relabeling $(-1, +1)$ itself suffices without adding any third measurement on Alice.
+\item[(ii)] If, in addition, the Bell functional $\IC$ is invariant under simultaneous cyclic outcome shifts $(a_1, a_2, b_1, b_2) \mapsto (a_1 + s, a_2 + s, b_1 + s, b_2 + s)\pmod{d}$ (as holds for $\CGLMP_d$ with $L = 2$), then~\eqref{eq:shared-op} remains valid whenever Alice applies a \emph{common} cyclic shift $(A_1 + s, A_2 + s)\pmod{d}$ on $AC$, since $s$ is absorbed by the inverse shift $(C_1 - s, C_2 - s)\pmod{d}$ on Charlie. Without simultaneous translation covariance, common-shift monogamy fails in general (Section~\ref{sec:dichotomy}).
+\end{enumerate}
+\item[(b)] \textbf{Symmetric-extendibility criterion for all $d \ge 2$.} Every two-symmetrically extendible two-qudit state $\rho_{AB}$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ satisfies $\BC_{\mathrm{POVM}}(\rho_{AB}) \le 2$ (a direct consequence of Terhal, Doherty, and Schwab~\cite[Theorem~2]{Terhal2003} and of part~(a)(i) above). Thus violation of $\CGLMP_d$ is unconditionally a sufficient condition for the non-existence of a two-symmetric extension in every dimension $d \ge 2$, independently of the failure of $\CGLMP_d$ monogamy.
+\item[(c)] \textbf{Exact $d = 2$ vs.\ $d \ge 3$ boundary.} At $d = 2$, $+1 \equiv -1 \pmod{2}$, so the opposite cyclic shift $(+1, -1)$ collapses to a common shift absorbable into Charlie, and the independent-setting three-qubit CHSH monogamy relation of Cheng and Hall~\cite[Eq.~(1)]{Cheng2017} (extended to arbitrary binary POVMs by convexity) prohibits simultaneous strict violation $> 2$. For $d \ge 3$, $+1 \not\equiv -1 \pmod{d}$ breaks the shared-labeling regrouping obstruction: at $d = 3$ a basis or diagonal-phase twist achieves simultaneous violation, and for every $d \ge 4$ the opposite cyclic relabeling $(+1, -1)$ itself suffices without changing Alice's physical measurements.
 \end{enumerate}
 \end{theorem}
 
 \section{Canonical and Relabeled \texorpdfstring{$\CGLMP_d$}{CGLMP\_d} Bell Operators}
 \label{sec:operators}
 
-For any integer $d \ge 2$, let Alice choose between two $d$-outcome projective measurements $A_1, A_2$ and Bob between $B_1, B_2$, with outcomes in $\mathbb{Z}_d = \{0, 1, \dots, d-1\}$.
+For any integer $d \ge 2$, let Alice choose between two $d$-outcome measurements $A_1, A_2$ and Bob between $B_1, B_2$, with outcomes in $\mathbb{Z}_d = \{0, 1, \dots, d-1\}$.
 The $\CGLMP_d$ Bell functional~\cite{Collins2002} is defined by
 \begin{equation}
 \label{eq:cglmp-def}
@@ -139,7 +185,7 @@ The $\CGLMP_d$ Bell functional~\cite{Collins2002} is defined by
 \end{equation}
 where all outcome congruences are taken modulo $d$.
 Every local hidden variable model satisfies $\IC_d \le 2$~\cite{Collins2002}.
-Note that relabeling Alice's outcomes by arbitrary bijections $A_1' = f_1(A_1)$, $A_2' = f_2(A_2)$ permutes the set of deterministic local strategies $(a_1, a_2, b_1, b_2) \in \mathbb{Z}_d^4$ and therefore leaves the classical bound $L = 2$ strictly invariant.
+Relabeling Alice's outcomes by arbitrary bijections $A_1' = f_1(A_1)$, $A_2' = f_2(A_2)$ permutes the deterministic local strategies $(a_1, a_2, b_1, b_2) \in \mathbb{Z}_d^4$ and therefore leaves the classical bound $L = 2$ strictly invariant.
 
 In the canonical Fourier measurement scheme of Collins et al.~\cite{Collins2002} and Acin et al.~\cite{Acin2002}, Alice's and Bob's orthonormal measurement bases on $\mathbb{C}^d$ are
 \begin{equation}
@@ -148,8 +194,8 @@ In the canonical Fourier measurement scheme of Collins et al.~\cite{Collins2002}
 \qquad
 |l\rangle_{B, y} = \frac{1}{\sqrt{d}} \sum_{j=0}^{d-1} \exp\!\left(\frac{2\pi i j(-l + \beta_y)}{d}\right) |j\rangle,
 \end{equation}
-with $\alpha_1 = 0$, $\alpha_2 = \frac{1}{2}$, $\beta_1 = \frac{1}{4}$, and $\beta_2 = -\frac{1}{4}$ (indexing settings $A_1, A_2$ by $x \in \{1, 2\}$ and $B_1, B_2$ by $y \in \{1, 2\}$).
-More generally, replacing the linear phases in~\eqref{eq:fourier-bases} by arbitrary diagonal phases $\phi_x(j)$ on Alice and $\varphi_y(j)$ on Bob yields the diagonal-phase Fourier family of~\cite[Eq.~(6)]{Kumari2017}:
+with $\alpha_1 = 0$, $\alpha_2 = \frac{1}{2}$, $\beta_1 = \frac{1}{4}$, and $\beta_2 = -\frac{1}{4}$ ($x, y \in \{1, 2\}$).
+More generally, replacing the linear phases in~\eqref{eq:fourier-bases} by arbitrary diagonal phases $\phi_x(j)$ on Alice and $\varphi_y(j)$ on Bob yields the diagonal-phase Fourier family of~\cite[Eqs.~(5) to~(7)]{Kumari2017}:
 \begin{equation}
 \label{eq:diag-phase}
 |k\rangle_{A, x} = \frac{1}{\sqrt{d}} \sum_{j=0}^{d-1} e^{i\phi_x(j)}\, \omega^{jk}\, |j\rangle,
@@ -157,8 +203,24 @@ More generally, replacing the linear phases in~\eqref{eq:fourier-bases} by arbit
 |l\rangle_{B, y} = \frac{1}{\sqrt{d}} \sum_{j=0}^{d-1} e^{i\varphi_y(j)}\, \omega^{-jl}\, |j\rangle,
 \qquad \omega := e^{2\pi i / d}.
 \end{equation}
+(Note that~\cite[Eq.~(5)]{Kumari2017} writes the inverse Fourier sign convention $U_{\mathrm{FT}}(\vec{\phi}_k) U(\vec{\phi}_k)$, which corresponds to complex conjugation of the computational basis and leaves the optimization domain $\BC_{\mathrm{KGM}}$ strictly equivalent.)
 The canonical bases~\eqref{eq:fourier-bases} correspond to $\phi_1(j) = 0$, $\phi_2(j) = \frac{\pi j}{d}$, $\varphi_1(j) = \frac{\pi j}{2d}$, and $\varphi_2(j) = -\frac{\pi j}{2d}$.
-Applying the opposite cyclic outcome relabeling $A_1' = (A_1 - 1)\bmod d$ and $A_2' = (A_2 + 1)\bmod d$ to the canonical Alice projectors $|a\rangle\langle a|_{A,x}$ shifts $k \mapsto k - 1$ for $x = 1$ and $k \mapsto k + 1$ for $x = 2$, which is identically the diagonal-phase choice $\phi_1^{\mathrm{opp}}(j) = -\frac{2\pi j}{d}$ and $\phi_2^{\mathrm{opp}}(j) = \frac{3\pi j}{d}$.
+
+Now consider an operational outcome relabeling $a' = (a + s)\bmod d$ applied to a measurement with POVM effects $\{\Pi_a\}$.
+The relabeled event $\{a' = k\}$ coincides with the original event $\{a = (k - s)\bmod d\}$, so the new POVM effects are strictly
+\begin{equation}
+\label{eq:relabel-pullback}
+\Pi'_{k} = \Pi_{(k - s)\bmod d}.
+\end{equation}
+Under the declared opposite cyclic outcome relabeling~\eqref{eq:opp-relabel}, namely $A_1' = (A_1 + 1)\bmod d$ ($s_1 = +1$) and $A_2' = (A_2 - 1)\bmod d$ ($s_2 = -1$), equation~\eqref{eq:relabel-pullback} gives the relabeled Alice projectors
+\[
+\Pi'^{(A_1)}_a = \Pi^{(A_1)}_{(a - 1)\bmod d}, \qquad \Pi'^{(A_2)}_a = \Pi^{(A_2)}_{(a + 1)\bmod d}.
+\]
+Because $|a - 1\rangle_{A, 1}$ introduces $\omega^{-j} = e^{-2\pi i j/d}$ and $|a + 1\rangle_{A, 2}$ introduces $\omega^{+j} = e^{2\pi i j/d}$, this operational relabeling implements the exact diagonal phases
+\begin{equation}
+\label{eq:opp-phases}
+\phi_1^{\mathrm{opp}}(j) = -\frac{2\pi j}{d}, \qquad \phi_2^{\mathrm{opp}}(j) = \frac{\pi j}{d} + \frac{2\pi j}{d} = \frac{3\pi j}{d}.
+\end{equation}
 
 \begin{proposition}[Closed-Form Matrix Elements of $B_d^{\mathrm{can}}$ and $B_d^{\mathrm{opp}}$]
 \label{prop:matrix-elements}
@@ -169,7 +231,7 @@ c_d(r) := \frac{2}{(d - 1)\cos\!\left(\frac{\pi r}{2d}\right)} \qquad (1 \le r \
 \end{equation}
 In the computational basis $\{|j, k\rangle : 0 \le j, k \le d - 1\}$ of $\mathbb{C}^d \otimes \mathbb{C}^d$:
 \begin{enumerate}
-\item[(i)] The canonical $\CGLMP_d$ Bell operator $B_d^{\mathrm{can}}$ is real symmetric with nonzero entries solely along exact (non-wraparound) shifts $j' - j = k' - k \ne 0$:
+\item[(i)] (Chen et al.~\cite[Eq.~(11)]{Chen2006}) The canonical $\CGLMP_d$ Bell operator $B_d^{\mathrm{can}}$ is real symmetric with nonzero entries solely along exact (non-wraparound) shifts $j' - j = k' - k \ne 0$:
 \begin{equation}
 \label{eq:Bcan-entries}
 \langle j', k' | B_d^{\mathrm{can}} | j, k \rangle =
@@ -178,7 +240,7 @@ c_d(|j' - j|) & \text{if } j' - j = k' - k \ne 0, \\
 0 & \text{otherwise.}
 \end{cases}
 \end{equation}
-\item[(ii)] The opposite-shift $\CGLMP_d$ Bell operator $B_d^{\mathrm{opp}}$ (with $A_1' = (A_1 - 1)\bmod d$, $A_2' = (A_2 + 1)\bmod d$, and canonical Bob measurements) is Hermitian with nonzero entries solely when $j' - j \equiv k' - k \pmod{d}$ and $j' \ne j$: for $r := j' - j \in \{1, \dots, d-1\}$,
+\item[(ii)] The opposite-shift $\CGLMP_d$ Bell operator $B_d^{\mathrm{opp}}$ associated with $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$ (i.e., phases~\eqref{eq:opp-phases}) and canonical partner measurements is Hermitian with nonzero entries solely when $j' - j \equiv k' - k \pmod{d}$ and $j' \ne j$: for $r := j' - j \in \{1, \dots, d-1\}$,
 \begin{equation}
 \label{eq:Bopp-entries}
 \langle j', k' | B_d^{\mathrm{opp}} | j, k \rangle =
@@ -244,7 +306,7 @@ If $k' - k = r$ (no wraparound), $e^{i\Delta\varphi_1} = e^{i\theta}$ and $e^{i\
 \end{align*}
 If $k' - k = r - d$ (wraparound), $e^{i\Delta\varphi_1} = -i e^{i\theta}$ and $e^{i\Delta\varphi_2} = i e^{-i\theta}$, and the bracket in~\eqref{eq:general-diag-B} becomes $e^{-2i\theta}(-i e^{i\theta} + i e^{3i\theta} + i e^{i\theta}) - i e^{2i\theta} e^{-i\theta} = i e^{i\theta} - i e^{i\theta} = 0$, proving~(i).
 
-For opposite-shift phases $\phi_1^{\mathrm{opp}}(j) = -\frac{2\pi j}{d}$ and $\phi_2^{\mathrm{opp}}(j) = \frac{3\pi j}{d}$, we have $e^{i\Delta\phi_1^{\mathrm{opp}}} = e^{-4i\theta}$ and $e^{i\Delta\phi_2^{\mathrm{opp}}} = e^{6i\theta}$.
+For the opposite-shift phases~\eqref{eq:opp-phases}, $\phi_1^{\mathrm{opp}}(j) = -\frac{2\pi j}{d}$ and $\phi_2^{\mathrm{opp}}(j) = \frac{3\pi j}{d}$, so $e^{i\Delta\phi_1^{\mathrm{opp}}} = e^{-4i\theta}$ and $e^{i\Delta\phi_2^{\mathrm{opp}}} = e^{6i\theta}$.
 When $k' - k = r$, substituting into~\eqref{eq:general-diag-B} yields
 \begin{align*}
 \langle j', k' | B_d^{\mathrm{opp}} | j, k \rangle
@@ -264,10 +326,209 @@ When $k' - k = r - d$, $e^{i\Delta\varphi_1}$ and $e^{i\Delta\varphi_2}$ pick up
 using $\sin\theta = \cos(\frac{\pi}{2} - \theta) = \cos(\frac{\pi(d - r)}{2d})$. Hermiticity gives $j' < j$, proving~(ii).
 \end{proof}
 
-\section{Proof of Theorem~\ref{thm:d3}: Exact Two-Qutrit Counterexamples}
+\section{Proof of Theorem~\ref{thm:alld}: All-\texorpdfstring{$d \ge 4$}{d >= 4} Simultaneous Violation via Cyclic Outcome Relabeling}
+\label{sec:alld}
+
+\subsection{Real-Symmetric Gauge Reduction on the \texorpdfstring{$d^2$}{d\^{}2}-Dimensional Invariant Subspace}
+
+Fix an integer $d \ge 4$. Alice performs the canonical Fourier measurements $(A_1, A_2)$ for both partners, Bob performs $(B_1, B_2)$, Charlie performs $(C_1, C_2)$ identically to Bob, and on $AC$ Alice applies the opposite cyclic outcome relabeling~\eqref{eq:opp-relabel}: $A_1' = (A_1 + 1)\bmod d$ and $A_2' = (A_2 - 1)\bmod d$.
+By Proposition~\ref{prop:matrix-elements}, both lifted Bell operators $B_{AB}^{\mathrm{can}} := B_d^{\mathrm{can}} \otimes \Id_d$ and $B_{AC}^{\mathrm{opp}}$ preserve the $d^2$-dimensional modular subspace
+\[
+\mathcal{V}_d := \mathrm{span}\bigl\{|(b+c)\bmod d,\, b,\, c\rangle : 0 \le b, c \le d - 1\bigr\} \subset (\mathbb{C}^d)^{\otimes 3}.
+\]
+Partition the index grid $\{0, \dots, d-1\}^2$ into the lower triangle $N_1 := \{(b, c) : b + c \le d - 1\}$ (where $a = b + c$) and the strict upper triangle $N_2 := \{(b, c) : b + c \ge d\}$ (where $a = b + c - d$).
+Define the diagonal unitary gauge $U_{\mathrm{gauge}}$ on $\mathcal{V}_d$ that acts as $+1$ on $|b+c, b, c\rangle$ for $(b, c) \in N_1$ and as $+i$ on $|b+c-d, b, c\rangle$ for $(b, c) \in N_2$.
+Conjugating both restricted operators by $U_{\mathrm{gauge}}$ transforms $B_{AB}^{\mathrm{can}}|_{\mathcal{V}_d}$ and $B_{AC}^{\mathrm{opp}}|_{\mathcal{V}_d}$ into \emph{real symmetric} $d^2 \times d^2$ matrices.
+We therefore restrict our constructive witness ansatz to real trial amplitude matrices $X = X_1 + X_2 \in \mathbb{R}^{d \times d}$ (with $X_1$ supported on $N_1$ and $X_2$ supported on $N_2$), defining the unnormalized trial vector $|\Psi(X)\rangle \in \mathcal{V}_d$ and its normalized pure state $|\widehat{\Psi}(X)\rangle$ by
+\begin{equation}
+\label{eq:gauge}
+|\Psi(X)\rangle := \sum_{(b,c) \in N_1} X_1[b, c]\, |b+c,\, b,\, c\rangle
+\;+\; i \sum_{(b,c) \in N_2} X_2[b, c]\, |b+c-d,\, b,\, c\rangle,
+\qquad
+|\widehat{\Psi}(X)\rangle := \frac{|\Psi(X)\rangle}{\|X\|_F},
+\end{equation}
+where $\|X\|_F^2 := \sum_{b,c=0}^{d-1} X[b, c]^2 = \|\Psi(X)\|^2$.
+
+Define the $d \times d$ real matrices $K, K_{\cos}, K_{\sin}$ with zero diagonals and off-diagonal entries ($i \ne j$)
+\begin{align*}
+K[i, j] &:= c_d(|i - j|), \qquad
+K_{\cos}[i, j] := c_d(|i - j|)\cos\!\left(\frac{2\pi|i - j|}{d}\right), \\
+K_{\sin}[i, j] &:= c_d(|i - j|)\sin\!\left(\frac{2\pi(i - j)}{d}\right),
+\end{align*}
+so $K$ and $K_{\cos}$ are symmetric while $K_{\sin}^T = -K_{\sin}$ is skew-symmetric.
+Denoting the unnormalized quadratic forms by $\mathcal{Q}_{AB}(X) := \langle \Psi(X) | B_{AB}^{\mathrm{can}} | \Psi(X) \rangle$ and $\mathcal{Q}_{AC}(X) := \langle \Psi(X) | B_{AC}^{\mathrm{opp}} | \Psi(X) \rangle$, Proposition~\ref{prop:matrix-elements} yields:
+\begin{itemize}
+\item Under $B_{AB}^{\mathrm{can}}$, changing $b \mapsto b'$ with $c$ fixed requires no wraparound of $a = (b+c)\bmod d$, so $N_1$ and $N_2$ do not mix:
+\begin{equation}
+\label{eq:quad-AB}
+\mathcal{Q}_{AB}(X)
+= \langle X_1, K X_1 \rangle + \langle X_2, K X_2 \rangle.
+\end{equation}
+\item Under $B_{AC}^{\mathrm{opp}}$, changing $c \mapsto c'$ with $b$ fixed stays within the same triangle ($N_1 \to N_1$ or $N_2 \to N_2$) with real kernel $K_{\cos}$, and crosses between $N_1$ and $N_2$ with imaginary kernel $-i K_{\sin}$ (from Proposition~\ref{prop:matrix-elements}(ii), noting that for $(b,c)\in N_1$ and $(b,c')\in N_2$ we have $c' > c$, $a' - a = (c' - c) - d < 0$, and $\sin(2\pi(d - (c'-c))/d) = -\sin(2\pi(c'-c)/d)$). Because $X_2$ carries the factor $+i$ in~\eqref{eq:gauge}, the factors of $i$ cancel identically:
+\begin{equation}
+\label{eq:quad-AC}
+\begin{aligned}
+\mathcal{Q}_{AC}(X)
+&= \langle X_1, X_1 K_{\cos} \rangle + \langle X_2, X_2 K_{\cos} \rangle \\
+&\quad - 2 \sum_{\substack{(b,c) \in N_1,\; (b, c+r) \in N_2 \\ 1 \le r \le d - 1}} X_1[b, c]\, X_2[b, c + r]\, c_d(r)\sin\!\left(\frac{2\pi r}{d}\right).
+\end{aligned}
+\end{equation}
+\end{itemize}
+The normalized Bell expectations of the pure state $|\widehat{\Psi}(X)\rangle$ are then $\IC_d^{\mathrm{can}}(\rho_{AB}) = \mathcal{Q}_{AB}(X) / \|X\|_F^2$ and $\IC_d^{\mathrm{opp}}(\rho_{AC}) = \mathcal{Q}_{AC}(X) / \|X\|_F^2$.
+
+\subsection{Explicit Degree-5 Bernstein Trial State and Exact Faulhaber 1D Reduction}
+
+For $4 \le d \le 11$, we select explicit small-integer matrices $W^{(d)} \in \{-10, \dots, 10\}^{d \times d}$ (listed verbatim in Appendix~\ref{app:witnesses}).
+For all $d \ge 12$, we define a \emph{single} explicit degree-5 integer Bernstein polynomial on the standard triangle $T = \{(x, y) \in [0, 1]^2 : x + y \le 1\}$:
+\begin{equation}
+\label{eq:P-deg5}
+P_{\deg 5}(x, y) := \sum_{i + j + k = 5} c_{ijk}\,\frac{5!}{i!\,j!\,k!}\, x^i\, y^j\, (1 - x - y)^k,
+\end{equation}
+whose $21$ integer coefficients $c_{ijk} \in \{-7, \dots, 11\}$ are listed in Table~\ref{tab:bernstein-coeffs} (Appendix~\ref{app:witnesses}).
+On the midpoint grid $x_b := (b + \frac{1}{2})/d$, $y_c := (c + \frac{1}{2})/d$, we define the real trial matrix $X^{(d)}$ via central inversion $(x, y) \mapsto (1 - x, 1 - y)$ about $(1/2, 1/2)$:
+\begin{equation}
+\label{eq:Xd-def}
+X_1^{(d)}[b, c] := P_{\deg 5}(x_b, y_c) \;\; ((b, c) \in N_1), \qquad
+X_2^{(d)}[b, c] := P_{\deg 5}(1 - x_b, 1 - y_c) \;\; ((b, c) \in N_2).
+\end{equation}
+
+Because $1 - x_b = x_{d-1-b}$ and $1 - y_c = y_{d-1-c}$, the involution $(b, c) \mapsto (d-1-b, d-1-c)$ maps $N_2 = \{b + c \ge d\}$ bijectively onto the strict lower triangle $N_1^\circ := \{b + c \le d - 2\}$.
+Consequently, every double sum over $N_1$ and $N_2$ at fixed shift $r \in \{1, \dots, d-1\}$ evaluates in closed form via Faulhaber's power-sum polynomials.
+
+\begin{proposition}[Exact Faulhaber 1D Reduction]
+\label{prop:faulhaber}
+Let $u := 1/d$ and $t := r/d$ for $r \in \{1, \dots, d-1\}$. For the unnormalized trial vector $|\Psi_d\rangle := |\Psi(X^{(d)})\rangle$ defined by~\eqref{eq:P-deg5} and~\eqref{eq:Xd-def}, there exist exact rational polynomials $\mathcal{N}(u) \in \mathbb{Q}[u]$ and $G_{AB}(t, u), G_{\cos}(t, u), G_{\sin}(t, u) \in \mathbb{Q}[t, u]$ of degree $10$ in $u$ such that for every integer $d \ge 2$:
+\begin{align}
+\label{eq:faul-norm}
+\frac{1}{d^2}\|X^{(d)}\|_F^2 &= \mathcal{N}\!\left(\frac{1}{d}\right) = I_0 + \sum_{m=1}^{5} \frac{a_{2m}}{d^{2m}}, \qquad I_0 = \frac{4309}{1386}, \\
+\label{eq:faul-AB}
+\frac{1}{d^2}\mathcal{Q}_{AB}(X^{(d)}) &= \frac{2}{d - 1} \sum_{r=1}^{d-1} \frac{2\,G_{AB}(r/d, 1/d)}{\cos(\frac{\pi r}{2d})}
+= \frac{d}{d - 1} \cdot \frac{1}{d}\sum_{r=1}^{d-1} \sum_{m=0}^{5} \frac{1}{d^{2m}}\, h_{AB, 2m}\!\left(\frac{r}{d}\right), \\
+\label{eq:faul-AC}
+\frac{1}{d^2}\mathcal{Q}_{AC}(X^{(d)}) &= \frac{2}{d - 1} \sum_{r=1}^{d-1} \frac{2\bigl(\cos(\frac{2\pi r}{d}) G_{\cos}(r/d, 1/d) - \sin(\frac{2\pi r}{d}) G_{\sin}(r/d, 1/d)\bigr)}{\cos(\frac{\pi r}{2d})} \notag \\
+&= \frac{d}{d - 1} \cdot \frac{1}{d}\sum_{r=1}^{d-1} \sum_{m=0}^{5} \frac{1}{d^{2m}}\, h_{AC, 2m}\!\left(\frac{r}{d}\right).
+\end{align}
+Moreover, all four polynomials satisfy the following exact structural properties:
+\begin{enumerate}
+\item[(a)] \textbf{Evenness in $u = 1/d$:} every odd power $u^1, u^3, u^5, u^7, u^9$ vanishes identically in $\mathcal{N}$, $G_{AB}$, $G_{\cos}$, and $G_{\sin}$.
+\item[(b)] \textbf{Removable singularity at $t = 1$:} every $u^{2m}$-coefficient of $G_{AB}, G_{\cos}, G_{\sin}$ is algebraically divisible by $(1 - t)$, so $h_{AB, 2m}(t)$ and $h_{AC, 2m}(t)$ extend to $C^\infty$ functions on the entire compact interval $[0, 1]$ via $\phi(t) := \frac{1-t}{\cos(\pi t/2)} = \frac{1-t}{\sin(\pi(1-t)/2)}$.
+\item[(c)] \textbf{Exact endpoints:} $h_{AB, 0}(0) = h_{AC, 0}(0) = 4 I_0$ and $h_{AB, 0}(1) = h_{AC, 0}(1) = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~\eqref{eq:quad-AB}, grouping pairs $(b, b')$ by $r = |b' - b| \in \{1, \dots, d-1\}$ and mapping $N_2 \to N_1^\circ$ yields
+\begin{align*}
+G_{AB}\!\left(\frac{r}{d}, \frac{1}{d}\right) = \frac{1}{d^2}\Biggl[
+&\sum_{c=0}^{d-1-r}\sum_{b=0}^{d-1-r-c} P_{\deg 5}(x_b, y_c)\, P_{\deg 5}(x_{b+r}, y_c) \\
+&+ \sum_{c=0}^{d-2-r}\sum_{b=0}^{d-2-r-c} P_{\deg 5}(x_b, y_c)\, P_{\deg 5}(x_{b+r}, y_c)
+\Biggr],
+\end{align*}
+and analogously for $G_{\cos}$ by shifting $c \mapsto c + r$.
+For the cross-triangle sum~\eqref{eq:quad-AC}, the constraints $(b, c) \in N_1$ and $(b, c + r) \in N_2$ hold if and only if $0 \le c \le d - 1 - r$ and $d - r - c \le b \le d - 1 - c$; substituting $b' := b - (d - r - c)$ converts the summation domain into the exact rectangle $0 \le c \le d - 1 - r$, $0 \le b' \le r - 1$:
+\[
+G_{\sin}\!\left(\frac{r}{d}, \frac{1}{d}\right) = \frac{1}{d^2}\sum_{c=0}^{d-1-r}\sum_{b'=0}^{r-1} P_{\deg 5}(x_{d-r-c+b'}, y_c)\, P_{\deg 5}(1 - x_{d-r-c+b'}, 1 - y_{c+r}).
+\]
+Applying exact Bernoulli-Faulhaber summation $\sum_{k=0}^{M} k^p \in \mathbb{Q}[M]$ to each polynomial summand produces rational polynomials in $(t, u)$ of degree $10$ in $u$.
+Evenness in $u$ arises from the midpoint symmetry $x_b = (b + \frac{1}{2})/d$ paired with the sum over $M = d - 1 - r$ and $M = d - 2 - r$ (and the symmetric rectangle $[0, r-1] \times [0, d-1-r]$ for $G_{\sin}$), and is verified symbolically coefficient-by-coefficient in Stage~4 of \texttt{verify\_zero\_float.py} (with $\mathcal{N}(u)$ printed explicitly in Appendix~\ref{app:witnesses}).
+At $r = d$ ($t = 1$), both triangle upper limits become $M = -1$ and $M = -2$, where every polynomial extension of $\sum_{c=0}^{M}\sum_{b=0}^{M-c} F(b, c)$ vanishes identically, and the rectangle sum over $0 \le c \le -1$ likewise vanishes; hence $(1 - t)$ divides every $u^{2m}$-coefficient identically.
+Writing $Q_{\bullet, 0}(t) := G_{\bullet, 0}(t) / (1 - t)$, exact symbolic division gives $Q_{AB, 0}(1) = Q_{\cos, 0}(1) = 0$ (reflecting the quadratic vanishing of the triangle overlap area $\propto (1 - t)^2$ as $t \to 1$), whereas $Q_{\sin, 0}(1) = \frac{1853}{231} \ne 0$ (simple zero in $G_{\sin, 0}$). In $h_{AC, 0}(t) = 4\phi(t)(\cos(2\pi t) Q_{\cos, 0}(t) - \sin(2\pi t) Q_{\sin, 0}(t))$, the factor $\sin(2\pi t)$ vanishes at $t = 1$, so $h_{AB, 0}(1) = h_{AC, 0}(1) = 0$.
+Finally, at $t = 0, u = 0$, $G_{AB}(0, 0) = G_{\cos}(0, 0) = 2\iint_T P_{\deg 5}(x, y)^2\,dx\,dy = I_0$ and $G_{\sin}(0, 0) = 0$, so $h_{AB, 0}(0) = h_{AC, 0}(0) = 4 I_0$.
+\end{proof}
+
+\subsection{Rigorous Asymptotic Tail Proof (\texorpdfstring{$d \ge d_0 = 78$}{d >= 78}) and Finite Certification (\texorpdfstring{$4 \le d \le 77$}{4 <= d <= 77})}
+
+Let $h_0 \in \{h_{AB, 0}, h_{AC, 0}\}$ and $I := \int_0^1 h_0(t)\,dt$.
+By the composite trapezoidal error formula on $[0, 1]$ with mesh $1/d$, using the exact endpoints $h_0(0) = 4 I_0$ and $h_0(1) = 0$ from Proposition~\ref{prop:faulhaber}(c),
+\begin{equation}
+\label{eq:trap-bound}
+\frac{1}{d}\sum_{r=1}^{d-1} h_0\!\left(\frac{r}{d}\right)
+\;\ge\; I - \frac{h_0(0) + h_0(1)}{2d} - \frac{M_2}{12\,d^2}
+\;=\; I - \frac{2 I_0}{d} - \frac{M_2}{12\,d^2},
+\end{equation}
+where $M_2 \ge \sup_{t \in [0, 1]} |h_0''(t)|$.
+For any $d \ge d_0$, bounding the higher even terms $m = 1, \dots, 5$ uniformly by $B_{2m} \ge \sup_{t \in [0, 1]} |h_{2m}(t)|$ gives
+\[
+\left|\frac{1}{d}\sum_{r=1}^{d-1}\sum_{m=1}^{5}\frac{1}{d^{2m}} h_{2m}\!\left(\frac{r}{d}\right)\right|
+\le \frac{1}{d^2}\sum_{m=1}^{5}\frac{B_{2m}}{d_0^{2m - 2}},
+\qquad
+\mathcal{N}\!\left(\frac{1}{d}\right) \le I_0 + \frac{C_N}{d^2},
+\quad C_N := \sum_{m=1}^{5}\frac{|a_{2m}|}{d_0^{2m - 2}}.
+\]
+Setting $C_{\mathrm{num}} := \frac{M_2}{12} + \sum_{m=1}^{5} B_{2m} / d_0^{2m-2}$ and substituting into~\eqref{eq:faul-AB} and~\eqref{eq:faul-AC}, the strict violation $\IC_d > 2$ holds for every $d \ge d_0$ whenever
+\[
+\frac{d}{d - 1}\!\left(I - \frac{2 I_0}{d} - \frac{C_{\mathrm{num}}}{d^2}\right) > 2\!\left(I_0 + \frac{C_N}{d^2}\right).
+\]
+Multiplying both sides by $d - 1 > 0$, the exact endpoint term $-2 I_0$ on the left cancels identically against the $-2 I_0$ in $2(d - 1)I_0 = 2d I_0 - 2 I_0$ on the right. Since $(d - 1)/d^2 < 1/d$, it suffices that
+\begin{equation}
+\label{eq:d0-criterion}
+d^2\,(I - 2 I_0) \;>\; C_{\mathrm{num}} + 2 C_N.
+\end{equation}
+
+To certify~\eqref{eq:d0-criterion} with rigorous outward-rounded error enclosures, \texttt{verify\_zero\_float.py} evaluates $\phi(t) = (1 - t)/\cos(\frac{\pi}{2} t)$ and its first two derivatives in $80$-digit FLINT-Arb ball arithmetic over $K = 1600$ exact rational subintervals $[k/K, (k+1)/K]$ covering $[0, 1]$.
+On $t \in [0, \frac{1}{2}]$, $\cos(\frac{\pi}{2} t) \ge \frac{1}{\sqrt{2}}$ is bounded strictly away from zero and direct derivative formulas apply.
+On $t \in [\frac{1}{2}, 1]$, setting $s := 1 - t$ (with verified bound $|s| \le \frac{3}{5}$ absorbing any subinterval endpoint rounding), we write $\phi(t) = 1/g(s)$ where $g(s) = \sin(\frac{\pi}{2} s)/s = \sum_{k=0}^{17} (-1)^k \frac{(\pi/2)^{2k+1}}{(2k+1)!} s^{2k} + R_{18}(s)$ is a convergent Taylor series whose consecutive term ratio for $k \ge 18$ satisfies $(\frac{\pi}{2}\cdot\frac{3}{5})^2 / (38 \cdot 39) < \frac{1}{2}$; rigorous remainder balls (with geometric factor $2$) enclose $g, g', g''$ uniformly across $s = 0$.
+This yields the certified interval enclosures
+\begin{align*}
+I_0 &= \frac{4309}{1386} = 3.1089466089\dots, \\
+\frac{I_{AB}}{I_0} &\in [2.01602 \pm 4.04 \times 10^{-6}], \qquad
+\frac{I_{AC}}{I_0} \in [2.00990 \pm 1.26 \times 10^{-5}], \\
+M_{2, AB} &\le 279.0823, \qquad M_{2, AC} \le 1559.7228, \\
+C_{AB} &\le 116.7229, \qquad C_{AC} \le 176.7610, \qquad C_N \le 3.9222.
+\end{align*}
+At $d_0 = 78$, both inequalities~\eqref{eq:d0-criterion} hold strictly:
+\[
+78^2(I_{AB} - 2 I_0) \ge 302.9 > 124.6 \ge C_{AB} + 2 C_N,
+\qquad
+78^2(I_{AC} - 2 I_0) \ge 186.9 > 184.7 \ge C_{AC} + 2 C_N.
+\]
+Hence $|\widehat{\Psi}_d\rangle$ strictly violates $\CGLMP_d$ monogamy for \emph{every integer $d \ge 78$}.
+Finally, Stage~6 of \texttt{verify\_zero\_float.py} directly certifies in $80$-digit FLINT-Arb ball arithmetic that $W^{(d)}$ satisfies $\IC_d^{\mathrm{can}}(\rho_{AB}) > 2$ and $\IC_d^{\mathrm{opp}}(\rho_{AC}) > 2$ for every $4 \le d \le 11$, and that $|\widehat{\Psi}_d\rangle$ satisfies both strict inequalities for every $12 \le d \le 77$ (all 74 finite-dimension enclosures are archived in \texttt{verify/certified\_results.json}; representative values appear in Table~\ref{tab:alld} and Figure~\ref{fig:alld}).
+This completes the proof of Theorem~\ref{thm:alld}. \qed
+
+\begin{table}[t]
+\centering
+\caption{Certified simultaneous $\CGLMP_d$ violations across dimensions $d \ge 4$ using identical physical canonical Fourier observables $(A_1, A_2)$ on Alice with opposite cyclic outcome relabeling $(A_1 + 1, A_2 - 1)\bmod d$ on $AC$ (Theorem~\ref{thm:alld}). All finite $4 \le d \le 77$ are directly certified in 80-digit FLINT-Arb ball arithmetic (\texttt{verify\_zero\_float.py}), cross-checked to $< 10^{-45}$ against 60-digit \texttt{mpmath} (\texttt{hp\_check.py}) at $d \in \{4,\dots,12,16,20,30,40,60\}$; all $d \ge 78$ follow from~\eqref{eq:d0-criterion}.}
+\label{tab:alld}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clccc@{}}
+\toprule
+Dimension $d$ & Trial state family & $\IC_d^{\mathrm{can}}(\rho_{AB})$ & $\IC_d^{\mathrm{opp}}(\rho_{AC})$ & Certification \\
+\midrule
+$4$  & Integer matrix $W^{(4)}$ ($\|W^{(4)}\|_F^2 = 488$)   & $2.02150726$ & $2.07394540$ & FLINT-Arb + 60-digit \\
+$5$  & Integer matrix $W^{(5)}$ ($\|W^{(5)}\|_F^2 = 651$)   & $2.02738156$ & $2.05134899$ & FLINT-Arb + 60-digit \\
+$6$  & Integer matrix $W^{(6)}$ ($\|W^{(6)}\|_F^2 = 940$)   & $2.04625413$ & $2.03227449$ & FLINT-Arb + 60-digit \\
+$7$  & Integer matrix $W^{(7)}$ ($\|W^{(7)}\|_F^2 = 1356$)  & $2.05485548$ & $2.02296594$ & FLINT-Arb + 60-digit \\
+$8$  & Integer matrix $W^{(8)}$ ($\|W^{(8)}\|_F^2 = 1561$)  & $2.04230509$ & $2.02294982$ & FLINT-Arb + 60-digit \\
+$9$  & Integer matrix $W^{(9)}$ ($\|W^{(9)}\|_F^2 = 1775$)  & $2.03475132$ & $2.02424592$ & FLINT-Arb + 60-digit \\
+$10$ & Integer matrix $W^{(10)}$ ($\|W^{(10)}\|_F^2 = 2274$) & $2.01661285$ & $2.02567995$ & FLINT-Arb + 60-digit \\
+$11$ & Integer matrix $W^{(11)}$ ($\|W^{(11)}\|_F^2 = 2915$) & $2.02989513$ & $2.02204958$ & FLINT-Arb + 60-digit \\
+\midrule
+$12$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.00147500$ & $2.00661756$ & FLINT-Arb + 60-digit \\
+$16$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.00700858$ & $2.00817011$ & FLINT-Arb + 60-digit \\
+$20$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01000922$ & $2.00885802$ & FLINT-Arb + 60-digit \\
+$30$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01329347$ & $2.00951800$ & FLINT-Arb + 60-digit \\
+$40$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01452197$ & $2.00973612$ & FLINT-Arb + 60-digit \\
+$60$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01541417$ & $2.00987521$ & FLINT-Arb + 60-digit \\
+$77$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01568977$ & $2.00991020$ & FLINT-Arb \\
+$d \ge 78$ & Bernstein $P_{\deg 5}$ tail bound~\eqref{eq:d0-criterion} & $> 2.00000000$ & $> 2.00000000$ & Analytic + FLINT-Arb \\
+$\infty$ & Continuum integral $I/I_0$ & $2.01602 \pm 4.04\mathrm{e}{-}6$ & $2.00990 \pm 1.26\mathrm{e}{-}5$ & FLINT-Arb quadrature \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_all_d_violation.pdf}
+\caption{(a) Certified simultaneous $\CGLMP_d$ violations $\IC_d(\rho_{AB}) > 2$ and $\IC_d(\rho_{AC}) > 2$ across dimensions $d \ge 3$ (triangles at $d = 3$ show $w_9$; $4 \le d \le 11$ use $W^{(d)}$ under relabeling $(A_1 + 1, A_2 - 1)\bmod d$; $d \ge 12$ use $P_{\deg 5}$). (b) Rigorous analytic $O(1/d^2)$ lower bounds derived from~\eqref{eq:trap-bound} and~\eqref{eq:d0-criterion}, crossing the classical bound $2$ strictly below $d_0 = 78$.}
+\label{fig:alld}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:d3}: Independent Exact Three-Qutrit Witnesses}
 \label{sec:d3}
 
-At $d = 3$, Proposition~\ref{prop:matrix-elements}(i) shows that $B_3^{\mathrm{can}}$ is extraordinarily sparse: $c_3(1) = \frac{2}{\sqrt{3}}$ and $c_3(2) = 2$, so $B_3^{\mathrm{can}}$ is real symmetric with only $10$ nonzero matrix elements in the computational basis (a $3 \times 3$ block on $\mathrm{span}\{|00\rangle, |11\rangle, |22\rangle\}$ and two $2 \times 2$ blocks on $\mathrm{span}\{|01\rangle, |12\rangle\}$ and $\mathrm{span}\{|10\rangle, |21\rangle\}$), with maximal eigenvalue $1 + \sqrt{11/3} = 2.9148542155\dots$~\cite{Acin2002}.
+At $d = 3$, Proposition~\ref{prop:matrix-elements}(i) shows that $B_3^{\mathrm{can}}$ is sparse: $c_3(1) = \frac{2}{\sqrt{3}}$ and $c_3(2) = 2$, so $B_3^{\mathrm{can}}$ is real symmetric with only $10$ nonzero matrix elements in the computational basis (a $3 \times 3$ block on $\mathrm{span}\{|00\rangle, |11\rangle, |22\rangle\}$ and two $2 \times 2$ blocks on $\mathrm{span}\{|01\rangle, |12\rangle\}$ and $\mathrm{span}\{|10\rangle, |21\rangle\}$), with maximal eigenvalue $1 + \sqrt{11/3} = 2.9148542155\dots$~\cite{Acin2002}.
 
 \subsection{Proof of Theorem~\ref{thm:d3}(a): Rational Householder Witness}
 \label{sec:d3-householder}
@@ -284,10 +545,11 @@ U_H := \Id_3 - \frac{2}{3} J_3 = \frac{1}{3}
 \end{equation}
 which satisfies $U_H^T = U_H$ and $U_H^2 = \Id_3$.
 Set $B_{AB} := B_3^{\mathrm{can}} \otimes \Id_3$ and $B_{AC}(U_H) := S\, B_{AB}\, S$, where $S := U_H \otimes \SWAP_{BC}$ is a real symmetric unitary involution ($S^2 = \Id_{27}$).
-Let $R$ denote the simultaneous level-reversal involution $R|a, b, c\rangle := |2-a, 2-b, 2-c\rangle$. Since $B_3^{\mathrm{can}}$ commutes with $R_2|j, k\rangle = |2-j, 2-k\rangle$ and $U_H$ commutes with $1$-qutrit reversal, both $S$ and $R$ commute with $H_3 := B_{AB} + B_{AC}(U_H)$.
-The joint eigenspace $\{v \in \mathbb{R}^{27} : S v = v,\; R v = -v\}$ has dimension $8$, and every nonzero vector $v$ in this subspace automatically satisfies $\langle v | B_{AB} | v \rangle = \langle v | S B_{AB} S | v \rangle = \langle v | B_{AC}(U_H) | v \rangle$ together with the twisted reduced-state relation $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3)$.
+Let $R$ denote simultaneous level reversal $R|a, b, c\rangle := |2-a, 2-b, 2-c\rangle$. Since $B_3^{\mathrm{can}}$ commutes with $R_2|j, k\rangle = |2-j, 2-k\rangle$ and $U_H$ commutes with $1$-qutrit reversal, both $S$ and $R$ commute with $H_3 := B_{AB} + B_{AC}(U_H)$.
+Computing traces gives $\Tr(S) = \Tr(U_H)\Tr(\SWAP_{BC}) = 1 \cdot 3 = 3$, $\Tr(R) = 1$, and $\Tr(SR) = (-1)\cdot 3 = -3$, so the joint eigenspace $\{v \in \mathbb{R}^{27} : S v = v,\; R v = -v\}$ has dimension $\frac{1}{4}(27 + 3 - 1 + 3) = 8$.
+Every nonzero vector $v$ in this sector satisfies $\langle v | B_{AB} | v \rangle = \langle v | S B_{AB} S | v \rangle = \langle v | B_{AC}(U_H) | v \rangle$ together with the twisted reduced-state relation $\rho_{AC} = (U_H \otimes \Id_3)\rho_{AB}(U_H \otimes \Id_3)$.
 
-Within this 8-dimensional subspace, consider the explicit single-digit integer vector $w_{27} \in \{-7, \dots, 7\}^{27}$ determined by its first $13$ components (with $w_{27}(1,1,1) = 0$ and $w_{27}(2-a, 2-b, 2-c) = -w_{27}(a, b, c)$):
+Within this 8-dimensional sector, consider the explicit single-digit integer vector $w_{27} \in \{-7, \dots, 7\}^{27}$ determined by its first $13$ components (with $w_{27}(1,1,1) = 0$ and $w_{27}(2-a, 2-b, 2-c) = -w_{27}(a, b, c)$):
 \begin{equation}
 \label{eq:w27-def}
 \begin{aligned}
@@ -309,22 +571,24 @@ Dividing by $\|w_{27}\|^2 = 352$ and canceling $4$ gives~\eqref{eq:thm1a}:
 \[
 \IC_3(\rho_{AB}) = \IC_3(\rho_{AC}) = \frac{97 + 46\sqrt{3}}{88} > 2 \;\Longleftrightarrow\; 46\sqrt{3} > 79 \;\Longleftrightarrow\; 3 \cdot 46^2 = 6348 > 6241 = 79^2.
 \]
-\item Non-symmetric-extendibility: $\rho_{AB}$ and $\rho_{AC}$ are strictly distinct despite being locally unitarily equivalent via $U_H \otimes \Id_3$; explicitly, the $(00, 00)$ diagonal entries satisfy
+\item Distinct marginals: $\rho_{AB}$ and $\rho_{AC}$ are strictly distinct despite being locally unitarily equivalent via $U_H \otimes \Id_3$; explicitly,
 \[
 (\rho_{AB})_{00,00} = \frac{7^2 + (-1)^2 + (-7)^2}{352} = \frac{99}{352}
 \;\ne\;
-\frac{51}{352} = \frac{7^2 + 1^2 + (-1)^2}{352} = (\rho_{AC})_{00,00}.
+\frac{51}{352} = \frac{7^2 + 1^2 + (-1)^2}{352} = (\rho_{AC})_{00,00},
 \]
+confirming that $|\tilde\psi_3\rangle$ itself is not a symmetric extension of $\rho_{AB}$ (while non-existence of \emph{any} symmetric extension of $\rho_{AB}$ follows from Theorem~\ref{thm:dichotomy}(b)).
 \end{enumerate}
-Diagonalizing $H_3$ over the 8-dimensional $(S=+1, R=-1)$ subspace yields the sharp eigenstate maximum $\frac{1}{2}\lambda_{\max}(H_3) = 2.02081520998468\dots > 2$. All identities (1) to (4) are formally proved in Pure-Init Lean~4.36.0 (\texttt{HouseholderD3.lean}). \qed
+To certify the global spectral maximum of $\frac{1}{2}H_3$ on all of $\mathbb{C}^{27}$, Stage~1 of \texttt{verify\_zero\_float.py} verifies in 80-digit FLINT-Arb ball arithmetic that (i) an explicit $S$-symmetric, $R$-antisymmetric integer trial vector achieves Rayleigh quotient $> 2.02081520998468$, and (ii) the $27 \times 27$ matrix $\mu_+ \Id_{27} - \frac{1}{2}H_3$ with $\mu_+ = 2.02081520998469$ is strictly positive definite via interval Cholesky factorization.
+The finite arithmetic identities (1) to (4) for the pre-encoded scaled matrices are also formally checked in Lean~4.36.0 (\texttt{HouseholderD3.lean}). \qed
 
 \subsection{Proof of Theorem~\ref{thm:d3}(b): Exact 9-State Witness Inside the 12-Angle Family}
 \label{sec:d3-kgm9}
 
-To confirm that the failure of $\CGLMP_3$ monogamy does not require leaving Kumari, Ghose, and Mann's own 12-angle diagonal-phase Fourier family~\cite[Eqs.~(6) to~(8)]{Kumari2017}, we keep canonical phases on $AB$ and choose Alice phases $\tilde\phi_1 = (0, \frac{4\pi}{3}, \frac{\pi}{3})$ and $\tilde\phi_2 = (0, 0, \frac{\pi}{3})$ with canonical Charlie phases $\varphi_1 = (0, \frac{\pi}{6}, \frac{\pi}{3})$, $\varphi_2 = (0, -\frac{\pi}{6}, -\frac{\pi}{3})$ on $AC$.
-By~\eqref{eq:general-diag-B}, every diagonal-phase $\CGLMP_d$ operator preserves $j' - j \equiv k' - k \pmod{d}$; consequently, both $B_{AB}$ and $B_{AC}^{\mathrm{KGM}}$ preserve the $9$-dimensional tripartite subspace $\mathcal{V}_3 := \mathrm{span}\{|\,(b+c)\bmod 3,\, b,\, c\,\rangle : 0 \le b, c \le 2\}$.
+To establish an independent modular-sector witness strictly inside Kumari, Ghose, and Mann's 12-angle diagonal-phase Fourier family~\cite[Eqs.~(5) to~(7)]{Kumari2017}, we keep canonical phases on $AB$ and choose Alice phases $\tilde\phi_1 = (0, \frac{4\pi}{3}, \frac{\pi}{3})$ and $\tilde\phi_2 = (0, 0, \frac{\pi}{3})$ with canonical Charlie phases $\varphi_1 = (0, \frac{\pi}{6}, \frac{\pi}{3})$, $\varphi_2 = (0, -\frac{\pi}{6}, -\frac{\pi}{3})$ on $AC$.
+By~\eqref{eq:general-diag-B}, every diagonal-phase $\CGLMP_d$ operator preserves $j' - j \equiv k' - k \pmod{d}$; consequently, both $B_{AB}$ and $B_{AC}^{\mathrm{KGM}}$ preserve the $9$-dimensional subspace $\mathcal{V}_3 = \mathrm{span}\{|\,(b+c)\bmod 3,\, b,\, c\,\rangle : 0 \le b, c \le 2\}$.
 
-Indexing $\mathcal{V}_3$ by $3b + c \in \{0, \dots, 8\}$ and absorbing the local diagonal phase $D_C = \mathrm{diag}(1, -i, 1)$ into Charlie's basis (equivalently shifting Charlie's level-$1$ phases by $+\frac{\pi}{2}$ inside the 12-angle family), exact algebraic evaluation of~\eqref{eq:general-diag-B} over $\mathbb{Q}(\sqrt{3}, i)$ yields two \emph{real symmetric} $9 \times 9$ operators:
+Indexing $\mathcal{V}_3$ by $3b + c \in \{0, \dots, 8\}$ and absorbing the local diagonal phase $D_C = \mathrm{diag}(1, -i, 1)$ into Charlie's basis (equivalently shifting Charlie's level-$1$ phases by $+\frac{\pi}{2}$ inside the 12-angle family), exact symbolic evaluation of~\eqref{eq:general-diag-B} over $\mathbb{Q}(\sqrt{3}, i)$ (verified from raw complex projectors in Stage~2 of \texttt{verify\_zero\_float.py}) yields two \emph{real symmetric} $9 \times 9$ operators:
 \begin{itemize}
 \item $M_{AB}$ has nonzero upper-triangular entries $M_{AB}(0, 6) = 2$ and $M_{AB}(0, 3) = M_{AB}(3, 6) = M_{AB}(1, 4) = M_{AB}(5, 8) = \frac{2}{\sqrt{3}}$ (plus symmetric lower entries);
 \item $M_{AC}$ is a pure small-integer matrix with exactly $7$ nonzero upper-triangular entries:
@@ -346,24 +610,30 @@ Dividing by $429$ and canceling $3$ gives~\eqref{eq:thm1b}:
 \IC_3(\rho_{AC}) &= \frac{288}{143} > 2 \qquad (288 > 286).
 \end{align*}
 An even smaller single-digit witness $w_{9,\mathrm{small}} = (6, 1, 1, 5, 2, -4, 9, 4, -7)^T$ ($\|w_{9,\mathrm{small}}\|^2 = 229$) likewise violates both pairs: $\IC_3(\rho_{AB}) = (216 + 140\sqrt{3})/229 = 2.00212713\dots > 2$ ($58800 > 58564$) and $\IC_3(\rho_{AC}) = 460/229 = 2.00873362\dots > 2$.
-By Toeplitz-Hausdorff convexity of the joint numerical range of $(M_{AB}, M_{AC})$, the balanced maximum on $\mathcal{V}_3$ equals $\min_{t \in [0, 1]} \lambda_{\max}(t M_{AB} + (1 - t) M_{AC}) = 2.0250650377\dots > 2$.
-All exact algebraic identities for $w_9$ and $w_{9,\mathrm{small}}$ are proved in Lean~4.36.0 (\texttt{KgmNineState.lean}). \qed
+
+To certify the sharp balanced maximum within the 9-dimensional sector $\mathcal{V}_3$ for these fixed phases, note that by Toeplitz-Hausdorff convexity and compactness of the complex joint numerical range of $(M_{AB}, M_{AC})$, minimax duality yields
+\[
+\max_{\|v\|=1} \min\{\langle M_{AB}\rangle_v, \langle M_{AC}\rangle_v\}
+= \min_{t \in [0, 1]} \lambda_{\max}\bigl(t M_{AB} + (1 - t) M_{AC}\bigr).
+\]
+Stage~2 of \texttt{verify\_zero\_float.py} certifies this value rigorously in FLINT-Arb ball arithmetic: an explicit integer trial vector in $\mathbb{Z}^9$ satisfies $\min\{\langle M_{AB}\rangle, \langle M_{AC}\rangle\} > 2.02506503772190$, while at the explicit rational weight $t_* = 46253048307383 / 10^{14} = 0.46253048307383$ interval Cholesky factorization certifies $\mu_+ \Id_9 - (t_* M_{AB} + (1 - t_*) M_{AC}) \succ 0$ for $\mu_+ = 2.02506503772192$.
+The finite integer and $\mathbb{Z}[\sqrt{3}]$ quadratic-form inequalities for $w_9$ and $w_{9,\mathrm{small}}$ on the pre-encoded matrices $(M_{AB}, M_{AC})$ are formally checked in Lean~4.36.0 (\texttt{KgmNineState.lean}). \qed
 
 \begin{table}[t]
 \centering
-\caption{Summary of certified $d = 3$ counterexamples to the Kumari-Ghose-Mann $\CGLMP_3$ monogamy conjecture (Theorem~\ref{thm:d3}). All witness fractions and inequalities are formally verified in Pure-Init Lean~4.36.0 and cross-checked to 60 digits in \texttt{hp\_check.py}.}
+\caption{Summary of certified $d = 3$ witnesses and fixed-setting optima (Theorem~\ref{thm:d3}). The exact witness quadratic forms on pre-encoded matrices are formally checked in Lean~4.36.0, raw projector derivations are checked symbolically in SymPy, and both fixed-setting optima are certified by rigorous FLINT-Arb interval Cholesky enclosures and cross-checked in \texttt{hp\_check.py}.}
 \label{tab:d3}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Construction ($d = 3$) & Norm$^2$ & $\IC_3(\rho_{AB})$ & $\IC_3(\rho_{AC})$ & Exact certificate \\
+Construction ($d = 3$) & Norm$^2$ & $\IC_3(\rho_{AB})$ & $\IC_3(\rho_{AC})$ & Certificate \\
 \midrule
-Householder $U_H$ witness $w_{27}$ & $352$ & $\frac{97+46\sqrt{3}}{88} = 2.00766292$ & $\frac{97+46\sqrt{3}}{88} = 2.00766292$ & $6348 > 6241$ \\
-Householder $U_H$ 8D optimum & $1$ & $2.02081521$ & $2.02081521$ & 60-digit \texttt{eigsy} \\
+Householder $U_H$ witness $w_{27}$ & $352$ & $\frac{97+46\sqrt{3}}{88} = 2.00766292$ & $\frac{97+46\sqrt{3}}{88} = 2.00766292$ & $6348 > 6241$ (Lean + SymPy) \\
+Householder $U_H$ global 27D opt & $1$ & $2.02081521$ & $2.02081521$ & Arb Cholesky $[..68, ..69]$ \\
 KGM 12-angle witness $w_9$ & $429$ & $\frac{144+84\sqrt{3}}{143} = 2.02442145$ & $\frac{288}{143} = 2.01398601$ & $21168 > 20164,\; 288 > 286$ \\
 KGM 12-angle witness $w_{9,\mathrm{small}}$ & $229$ & $\frac{216+140\sqrt{3}}{229} = 2.00212713$ & $\frac{460}{229} = 2.00873362$ & $58800 > 58564,\; 460 > 458$ \\
-KGM 12-angle 9D optimum & $1$ & $2.02506504$ & $2.02506504$ & 60-digit min-max \\
+KGM 12-angle $\mathcal{V}_3$ sector opt & $1$ & $2.02506504$ & $2.02506504$ & Arb Cholesky ($t_* \approx 0.4625$) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -371,211 +641,17 @@ KGM 12-angle 9D optimum & $1$ & $2.02506504$ & $2.02506504$ & 60-digit min-max \
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_d3_and_integrands.pdf}
-\caption{(a) Simultaneous $\CGLMP_3$ violation landscape at $d = 3$, showing the exact witnesses $w_{27}$ (Theorem~\ref{thm:d3}(a)) and $w_9$ (Theorem~\ref{thm:d3}(b)) together with their subspace optima inside the monogamy-violating quadrant $\IC_3(\rho_{AB}) > 2, \IC_3(\rho_{AC}) > 2$, strictly beyond the shared-settings boundary $\IC_{AB} + \IC_{AC} = 4$ and the two-symmetric-extension segment $\rho_{AB} = \rho_{AC}$ (Theorem~\ref{thm:dichotomy}). (b) Smooth one-dimensional continuum integrands $h_{AB, 0}(t)/I_0$ and $h_{AC, 0}(t)/I_0$ of Proposition~\ref{prop:faulhaber}, exhibiting exact endpoint values $h_0(0)/I_0 = 4$ and $h_0(1) = 0$.}
+\caption{(a) Simultaneous $\CGLMP_3$ violation landscape at $d = 3$, showing the exact witnesses $w_{27}$ (Theorem~\ref{thm:d3}(a)) and $w_9$ (Theorem~\ref{thm:d3}(b)) together with their certified fixed-setting optima inside the monogamy-violating quadrant $\IC_3(\rho_{AB}) > 2, \IC_3(\rho_{AC}) > 2$, strictly beyond the shared-labeling boundary $\IC_{AB} + \IC_{AC} = 4$ and the identical-setting equal-marginal bound $\le 2$ (Theorem~\ref{thm:dichotomy}). (b) Smooth one-dimensional continuum integrands $h_{AB, 0}(t)/I_0$ and $h_{AC, 0}(t)/I_0$ of Proposition~\ref{prop:faulhaber}, exhibiting exact endpoint values $h_0(0)/I_0 = 4$ and $h_0(1) = 0$.}
 \label{fig:d3-integrands}
 \end{figure}
 
-\section{Proof of Theorem~\ref{thm:alld}: Unconditional All-\texorpdfstring{$d \ge 4$}{d >= 4} Disproof via Opposite Outcome Relabeling}
-\label{sec:alld}
-
-\subsection{Exact Real-Symmetric Gauge Reduction on the \texorpdfstring{$d^2$}{d\^{}2}-Dimensional Invariant Subspace}
-
-Fix an integer $d \ge 4$. Alice performs the canonical Fourier measurements $(A_1, A_2)$ for both partners, Bob performs $(B_1, B_2)$, Charlie performs $(C_1, C_2)$ identically to Bob, and on $AC$ Alice relabels her outcomes by $A_1' = (A_1 - 1)\bmod d$ and $A_2' = (A_2 + 1)\bmod d$.
-By Proposition~\ref{prop:matrix-elements}, both $B_{AB}^{\mathrm{can}}$ and $B_{AC}^{\mathrm{opp}}$ preserve the $d^2$-dimensional subspace
-\[
-\mathcal{V}_d := \mathrm{span}\bigl\{|(b+c)\bmod d,\, b,\, c\rangle : 0 \le b, c \le d - 1\bigr\} \subset (\mathbb{C}^d)^{\otimes 3}.
-\]
-Partition the index grid $\{0, \dots, d-1\}^2$ into the lower triangle $N_1 := \{(b, c) : b + c \le d - 1\}$ (where $a = b + c$) and the strict upper triangle $N_2 := \{(b, c) : b + c \ge d\}$ (where $a = b + c - d$).
-Represent any vector $|\Psi\rangle \in \mathcal{V}_d$ via a real $d \times d$ matrix $X = X_1 + X_2$ (with $X_1$ supported on $N_1$ and $X_2$ supported on $N_2$) using the exact phase gauge
-\begin{equation}
-\label{eq:gauge}
-|\Psi(X)\rangle := \sum_{(b,c) \in N_1} X_1[b, c]\, |b+c,\, b,\, c\rangle
-\;+\; i \sum_{(b,c) \in N_2} X_2[b, c]\, |b+c-d,\, b,\, c\rangle.
-\end{equation}
-Define the $d \times d$ real matrices $K, K_{\cos}, K_{\sin}$ with zero diagonals and off-diagonal entries ($i \ne j$)
-\begin{align*}
-K[i, j] &:= c_d(|i - j|), \qquad
-K_{\cos}[i, j] := c_d(|i - j|)\cos\!\left(\frac{2\pi|i - j|}{d}\right), \\
-K_{\sin}[i, j] &:= c_d(|i - j|)\sin\!\left(\frac{2\pi(i - j)}{d}\right).
-\end{align*}
-Notice that $K$ and $K_{\cos}$ are symmetric while $K_{\sin}^T = -K_{\sin}$ is skew-symmetric.
-Under the gauge~\eqref{eq:gauge}, Proposition~\ref{prop:matrix-elements} yields the following exact real quadratic forms:
-\begin{itemize}
-\item Under $B_{AB}^{\mathrm{can}}$, changing $b \mapsto b'$ with $c$ fixed requires no wraparound of $a = (b+c)\bmod d$, so $N_1$ and $N_2$ do not mix:
-\begin{equation}
-\label{eq:quad-AB}
-\langle \Psi(X) | B_{AB}^{\mathrm{can}} | \Psi(X) \rangle
-= \langle X_1, K X_1 \rangle + \langle X_2, K X_2 \rangle.
-\end{equation}
-\item Under $B_{AC}^{\mathrm{opp}}$, changing $c \mapsto c'$ with $b$ fixed stays within the same triangle ($N_1 \to N_1$ or $N_2 \to N_2$) with real kernel $K_{\cos}$, and crosses between $N_1$ and $N_2$ with imaginary kernel $-i K_{\sin}$ (from Proposition~\ref{prop:matrix-elements}(ii), noting that for $(b,c)\in N_1$ and $(b,c')\in N_2$ we have $c' > c$, $a' - a = (c' - c) - d < 0$, and $\sin(2\pi(d - (c'-c))/d) = -\sin(2\pi(c'-c)/d)$). Because $X_2$ carries the factor $+i$ in~\eqref{eq:gauge}, the factors of $i$ cancel identically:
-\begin{equation}
-\label{eq:quad-AC}
-\begin{aligned}
-\langle \Psi(X) | B_{AC}^{\mathrm{opp}} | \Psi(X) \rangle
-&= \langle X_1, X_1 K_{\cos} \rangle + \langle X_2, X_2 K_{\cos} \rangle \\
-&\quad - 2 \sum_{\substack{(b,c) \in N_1,\; (b, c+r) \in N_2 \\ 1 \le r \le d - 1}} X_1[b, c]\, X_2[b, c + r]\, c_d(r)\sin\!\left(\frac{2\pi r}{d}\right).
-\end{aligned}
-\end{equation}
-\end{itemize}
-Both operators are therefore real symmetric on $\mathbb{R}^{d^2}$.
-
-\subsection{Explicit Degree-5 Bernstein Trial State and Exact Faulhaber 1D Reduction}
-
-For $4 \le d \le 11$, we select explicit small-integer matrices $W^{(d)} \in \{-10, \dots, 10\}^{d \times d}$ (listed in full in Appendix~\ref{app:witnesses}).
-For all $d \ge 12$, we define a \emph{single} explicit degree-5 integer Bernstein polynomial on the standard triangle $T = \{(x, y) \in [0, 1]^2 : x + y \le 1\}$:
-\begin{equation}
-\label{eq:P-deg5}
-P_{\deg 5}(x, y) := \sum_{i + j + k = 5} c_{ijk}\,\frac{5!}{i!\,j!\,k!}\, x^i\, y^j\, (1 - x - y)^k,
-\end{equation}
-whose $21$ integer coefficients $c_{ijk} \in \{-7, \dots, 11\}$ are listed in Table~\ref{tab:bernstein-coeffs} (Appendix~\ref{app:witnesses}).
-On the midpoint grid $x_b := (b + \frac{1}{2})/d$, $y_c := (c + \frac{1}{2})/d$, we define the real trial matrix $X^{(d)}$ by reflection symmetry across the anti-diagonal:
-\begin{equation}
-\label{eq:Xd-def}
-X_1^{(d)}[b, c] := P_{\deg 5}(x_b, y_c) \;\; ((b, c) \in N_1), \qquad
-X_2^{(d)}[b, c] := P_{\deg 5}(1 - x_b, 1 - y_c) \;\; ((b, c) \in N_2).
-\end{equation}
-
-Because $1 - x_b = x_{d-1-b}$ and $1 - y_c = y_{d-1-c}$, the involution $(b, c) \mapsto (d-1-b, d-1-c)$ maps $N_2 = \{b + c \ge d\}$ bijectively onto the strict lower triangle $N_1^\circ := \{b + c \le d - 2\}$.
-Consequently, every double sum over $N_1$ and $N_2$ at fixed shift $r \in \{1, \dots, d-1\}$ evaluates in closed form via Faulhaber's power-sum polynomials.
-
-\begin{proposition}[Exact Faulhaber 1D Reduction]
-\label{prop:faulhaber}
-Let $u := 1/d$ and $t := r/d$ for $r \in \{1, \dots, d-1\}$. For the trial state $|\Psi_d\rangle = |\Psi(X^{(d)})\rangle$ defined by~\eqref{eq:P-deg5} and~\eqref{eq:Xd-def}, there exist exact rational polynomials $\mathcal{N}(u) \in \mathbb{Q}[u]$ and $G_{AB}(t, u), G_{\cos}(t, u), G_{\sin}(t, u) \in \mathbb{Q}[t, u]$ of degree $10$ in $u$ such that for every integer $d \ge 2$:
-\begin{align}
-\label{eq:faul-norm}
-\frac{1}{d^2}\|\Psi_d\|^2 &= \mathcal{N}\!\left(\frac{1}{d}\right) = I_0 + \sum_{m=1}^{5} \frac{a_{2m}}{d^{2m}}, \qquad I_0 = \frac{4309}{1386}, \\
-\label{eq:faul-AB}
-\frac{1}{d^2}\langle \Psi_d | B_{AB}^{\mathrm{can}} | \Psi_d \rangle &= \frac{2}{d - 1} \sum_{r=1}^{d-1} \frac{2\,G_{AB}(r/d, 1/d)}{\cos(\frac{\pi r}{2d})}
-= \frac{d}{d - 1} \cdot \frac{1}{d}\sum_{r=1}^{d-1} \sum_{m=0}^{5} \frac{1}{d^{2m}}\, h_{AB, 2m}\!\left(\frac{r}{d}\right), \\
-\label{eq:faul-AC}
-\frac{1}{d^2}\langle \Psi_d | B_{AC}^{\mathrm{opp}} | \Psi_d \rangle &= \frac{2}{d - 1} \sum_{r=1}^{d-1} \frac{2\bigl(\cos(\frac{2\pi r}{d}) G_{\cos}(r/d, 1/d) - \sin(\frac{2\pi r}{d}) G_{\sin}(r/d, 1/d)\bigr)}{\cos(\frac{\pi r}{2d})} \notag \\
-&= \frac{d}{d - 1} \cdot \frac{1}{d}\sum_{r=1}^{d-1} \sum_{m=0}^{5} \frac{1}{d^{2m}}\, h_{AC, 2m}\!\left(\frac{r}{d}\right).
-\end{align}
-Moreover, all four polynomials satisfy the following exact structural properties:
-\begin{enumerate}
-\item[(a)] \textbf{Evenness in $u = 1/d$:} every odd power $u^1, u^3, u^5, u^7, u^9$ vanishes identically in $\mathcal{N}$, $G_{AB}$, $G_{\cos}$, and $G_{\sin}$.
-\item[(b)] \textbf{Removable singularity at $t = 1$:} every $u^{2m}$-coefficient of $G_{AB}, G_{\cos}, G_{\sin}$ is algebraically divisible by $(1 - t)$, so $h_{AB, 2m}(t)$ and $h_{AC, 2m}(t)$ extend to $C^\infty$ functions on the entire compact interval $[0, 1]$ via $\frac{1-t}{\cos(\pi t/2)} = \frac{1-t}{\sin(\pi(1-t)/2)}$.
-\item[(c)] \textbf{Exact endpoints:} $h_{AB, 0}(0) = h_{AC, 0}(0) = 4 I_0$ and $h_{AB, 0}(1) = h_{AC, 0}(1) = 0$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-In~\eqref{eq:quad-AB}, grouping pairs $(b, b')$ by $r = |b' - b| \in \{1, \dots, d-1\}$ and mapping $N_2 \to N_1^\circ$ yields
-\begin{align*}
-G_{AB}\!\left(\frac{r}{d}, \frac{1}{d}\right) = \frac{1}{d^2}\Biggl[
-&\sum_{c=0}^{d-1-r}\sum_{b=0}^{d-1-r-c} P_{\deg 5}(x_b, y_c)\, P_{\deg 5}(x_{b+r}, y_c) \\
-&+ \sum_{c=0}^{d-2-r}\sum_{b=0}^{d-2-r-c} P_{\deg 5}(x_b, y_c)\, P_{\deg 5}(x_{b+r}, y_c)
-\Biggr],
-\end{align*}
-and analogously for $G_{\cos}$ by shifting $c \mapsto c + r$.
-For the cross-triangle sum~\eqref{eq:quad-AC}, the constraints $(b, c) \in N_1$ and $(b, c + r) \in N_2$ hold if and only if $0 \le c \le d - 1 - r$ and $d - r - c \le b \le d - 1 - c$; substituting $b' := b - (d - r - c)$ converts the summation domain into the exact rectangle $0 \le c \le d - 1 - r$, $0 \le b' \le r - 1$:
-\[
-G_{\sin}\!\left(\frac{r}{d}, \frac{1}{d}\right) = \frac{1}{d^2}\sum_{c=0}^{d-1-r}\sum_{b'=0}^{r-1} P_{\deg 5}(x_{d-r-c+b'}, y_c)\, P_{\deg 5}(1 - x_{d-r-c+b'}, 1 - y_{c+r}).
-\]
-Applying exact Bernoulli-Faulhaber summation $\sum_{k=0}^{M} k^p \in \mathbb{Q}[M]$ to each polynomial summand produces rational polynomials in $(t, u)$ of degree $10$ in $u$.
-Evenness in $u$ follows from the midpoint symmetry $x_b = (b + \frac{1}{2})/d$ combined with averaging the two discrete triangles $M = d - 1 - r$ and $M = d - 2 - r$ (and the symmetric rectangle $[0, r-1] \times [0, d-1-r]$ for $G_{\sin}$), and is verified symbolically term-by-term in Stage~4 of \texttt{verify\_zero\_float.py} (which gives $\mathcal{N}(u)$ explicitly in Appendix~\ref{app:witnesses}).
-At $r = d$ ($t = 1$), both triangle upper limits are $M = -1$ and $M = -2$, where every polynomial sum $\sum_{c=0}^{M}\sum_{b=0}^{M-c} F(b, c)$ vanishes identically, and the rectangle sum over $0 \le c \le -1$ also vanishes; hence $(1 - t)$ divides every $u^{2m}$-coefficient identically.
-At $u = 0$, the leading continuum term is proportional to $(1 - t)^2$ near $t = 1$, giving $h_{AB, 0}(1) = h_{AC, 0}(1) = 0$.
-Finally, at $t = 0, u = 0$, $G_{AB}(0, 0) = G_{\cos}(0, 0) = 2\iint_T P_{\deg 5}(x, y)^2\,dx\,dy = I_0$ and $G_{\sin}(0, 0) = 0$, so $h_{AB, 0}(0) = h_{AC, 0}(0) = 4 I_0$.
-\end{proof}
-
-\subsection{Rigorous Asymptotic Tail Proof (\texorpdfstring{$d \ge d_0 = 78$}{d >= 78}) and Finite Certification (\texorpdfstring{$4 \le d \le 77$}{4 <= d <= 77})}
-
-Let $h_0 \in \{h_{AB, 0}, h_{AC, 0}\}$ and $I := \int_0^1 h_0(t)\,dt$.
-By the classical composite trapezoidal error formula on $[0, 1]$ with mesh $1/d$, using the exact endpoints $h_0(0) = 4 I_0$ and $h_0(1) = 0$ from Proposition~\ref{prop:faulhaber}(c),
-\begin{equation}
-\label{eq:trap-bound}
-\frac{1}{d}\sum_{r=1}^{d-1} h_0\!\left(\frac{r}{d}\right)
-\;\ge\; I - \frac{h_0(0) + h_0(1)}{2d} - \frac{M_2}{12\,d^2}
-\;=\; I - \frac{2 I_0}{d} - \frac{M_2}{12\,d^2},
-\end{equation}
-where $M_2 \ge \sup_{t \in [0, 1]} |h_0''(t)|$.
-For any $d \ge d_0$, bounding the higher even terms $m = 1, \dots, 5$ uniformly by $B_{2m} \ge \sup_{t \in [0, 1]} |h_{2m}(t)|$ gives
-\[
-\left|\frac{1}{d}\sum_{r=1}^{d-1}\sum_{m=1}^{5}\frac{1}{d^{2m}} h_{2m}\!\left(\frac{r}{d}\right)\right|
-\le \frac{1}{d^2}\sum_{m=1}^{5}\frac{B_{2m}}{d_0^{2m - 2}},
-\qquad
-\mathcal{N}\!\left(\frac{1}{d}\right) \le I_0 + \frac{C_N}{d^2},
-\quad C_N := \sum_{m=1}^{5}\frac{|a_{2m}|}{d_0^{2m - 2}}.
-\]
-Setting $C_{\mathrm{num}} := \frac{M_2}{12} + \sum_{m=1}^{5} B_{2m} / d_0^{2m-2}$ and substituting into~\eqref{eq:faul-AB} and~\eqref{eq:faul-AC}, the strict violation $\IC_d > 2$ is guaranteed for every $d \ge d_0$ whenever
-\[
-\frac{d}{d - 1}\!\left(I - \frac{2 I_0}{d} - \frac{C_{\mathrm{num}}}{d^2}\right) > 2\!\left(I_0 + \frac{C_N}{d^2}\right).
-\]
-Multiplying both sides by $d - 1 > 0$, the exact endpoint term $-2 I_0$ on the left cancels identically against the $-2 I_0$ in $2(d - 1)I_0 = 2d I_0 - 2 I_0$ on the right! Since $(d - 1)/d^2 < 1/d$, it suffices that
-\begin{equation}
-\label{eq:d0-criterion}
-d^2\,(I - 2 I_0) \;>\; C_{\mathrm{num}} + 2 C_N.
-\end{equation}
-
-To certify~\eqref{eq:d0-criterion} without floating-point error, \texttt{verify\_zero\_float.py} evaluates $\phi(t) := (1 - t)/\cos(\frac{\pi}{2} t)$ and its first two derivatives in $80$-digit FLINT-Arb ball arithmetic over $K = 1600$ exact rational subintervals $[k/K, (k+1)/K]$ covering $[0, 1]$.
-On $t \in [0, \frac{1}{2}]$, $\cos(\frac{\pi}{2} t) \ge \frac{1}{\sqrt{2}}$ is bounded strictly away from zero and direct exact derivative formulas apply.
-On $t \in [\frac{1}{2}, 1]$, setting $s := 1 - t \in [0, \frac{1}{2}]$, we write $\phi(t) = 1/g(s)$ where $g(s) = \sin(\frac{\pi}{2} s)/s = \sum_{k=0}^{17} (-1)^k \frac{(\pi/2)^{2k+1}}{(2k+1)!} s^{2k} + R_{18}(s)$ is an alternating Taylor series with strictly decreasing terms on $[0, \frac{1}{2}]$; its certified remainder balls (with a $2\times$ safety factor) eliminate the removable $0/0$ singularity completely.
-This yields the certified interval enclosures
-\begin{align*}
-I_0 &= \frac{4309}{1386} = 3.1089466089\dots, \\
-\frac{I_{AB}}{I_0} &\in [2.01602 \pm 4.04 \times 10^{-6}], \qquad
-\frac{I_{AC}}{I_0} \in [2.00990 \pm 1.26 \times 10^{-5}], \\
-M_{2, AB} &\le 279.0823, \qquad M_{2, AC} \le 1559.7228, \\
-C_{AB} &\le 116.7229, \qquad C_{AC} \le 176.7610, \qquad C_N \le 3.9222.
-\end{align*}
-At $d_0 = 78$, both inequalities~\eqref{eq:d0-criterion} hold strictly:
-\[
-78^2(I_{AB} - 2 I_0) \ge 302.9 > 124.6 \ge C_{AB} + 2 C_N,
-\qquad
-78^2(I_{AC} - 2 I_0) \ge 186.9 > 184.7 \ge C_{AC} + 2 C_N.
-\]
-Hence $|\Psi_d\rangle$ strictly violates $\CGLMP_d$ monogamy for \emph{every integer $d \ge 78$}.
-Finally, Stage~6 of \texttt{verify\_zero\_float.py} directly certifies in $80$-digit FLINT-Arb ball arithmetic that $W^{(d)}$ satisfies $\IC_d^{\mathrm{can}}(\rho_{AB}) > 2$ and $\IC_d^{\mathrm{opp}}(\rho_{AC}) > 2$ for every $4 \le d \le 11$, and that $|\Psi_d\rangle$ satisfies both strict inequalities for every $12 \le d \le 77$ (representative certified values appear in Table~\ref{tab:alld} and Figure~\ref{fig:alld}).
-This completes the proof of Theorem~\ref{thm:alld}. \qed
-
-\begin{table}[t]
-\centering
-\caption{Certified simultaneous $\CGLMP_d$ violations across dimensions $d \ge 4$ using identical physical Alice observables $(A_1, A_2)$ with opposite outcome relabeling $(A_1 - 1, A_2 + 1)$ on $AC$ (Theorem~\ref{thm:alld}). All finite $4 \le d \le 77$ are directly certified in FLINT-Arb ball arithmetic (\texttt{verify\_zero\_float.py}), cross-checked to 60 digits in \texttt{hp\_check.py}; all $d \ge 78$ follow from~\eqref{eq:d0-criterion}.}
-\label{tab:alld}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}clccc@{}}
-\toprule
-Dimension $d$ & Trial state family & $\IC_d^{\mathrm{can}}(\rho_{AB})$ & $\IC_d^{\mathrm{opp}}(\rho_{AC})$ & Certification \\
-\midrule
-$4$  & Integer matrix $W^{(4)}$ ($\|W^{(4)}\|^2 = 488$)   & $2.02150726$ & $2.07394540$ & FLINT-Arb + 60-digit \\
-$5$  & Integer matrix $W^{(5)}$ ($\|W^{(5)}\|^2 = 651$)   & $2.02738156$ & $2.05134899$ & FLINT-Arb + 60-digit \\
-$6$  & Integer matrix $W^{(6)}$ ($\|W^{(6)}\|^2 = 940$)   & $2.04625413$ & $2.03227449$ & FLINT-Arb + 60-digit \\
-$7$  & Integer matrix $W^{(7)}$ ($\|W^{(7)}\|^2 = 1356$)  & $2.05485548$ & $2.02296594$ & FLINT-Arb + 60-digit \\
-$8$  & Integer matrix $W^{(8)}$ ($\|W^{(8)}\|^2 = 1561$)  & $2.04230509$ & $2.02294982$ & FLINT-Arb + 60-digit \\
-$9$  & Integer matrix $W^{(9)}$ ($\|W^{(9)}\|^2 = 1775$)  & $2.03475132$ & $2.02424592$ & FLINT-Arb + 60-digit \\
-$10$ & Integer matrix $W^{(10)}$ ($\|W^{(10)}\|^2 = 2274$) & $2.01661285$ & $2.02567995$ & FLINT-Arb + 60-digit \\
-$11$ & Integer matrix $W^{(11)}$ ($\|W^{(11)}\|^2 = 2915$) & $2.02989513$ & $2.02204958$ & FLINT-Arb + 60-digit \\
-\midrule
-$12$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.00147500$ & $2.00661756$ & FLINT-Arb + 60-digit \\
-$16$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.00700858$ & $2.00817011$ & FLINT-Arb + 60-digit \\
-$20$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01000922$ & $2.00885802$ & FLINT-Arb + 60-digit \\
-$30$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01329347$ & $2.00951800$ & FLINT-Arb + 60-digit \\
-$40$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01452197$ & $2.00973612$ & FLINT-Arb + 60-digit \\
-$60$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01541417$ & $2.00987521$ & FLINT-Arb + 60-digit \\
-$77$ & Bernstein $P_{\deg 5}$ midpoint grid & $2.01568977$ & $2.00991020$ & FLINT-Arb \\
-$d \ge 78$ & Bernstein $P_{\deg 5}$ tail bound~\eqref{eq:d0-criterion} & $> 2.00000000$ & $> 2.00000000$ & Analytic + FLINT-Arb \\
-$\infty$ & Continuum integral $I/I_0$ & $2.01602 \pm 4.04\mathrm{e}{-}6$ & $2.00990 \pm 1.26\mathrm{e}{-}5$ & FLINT-Arb quadrature \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_all_d_violation.pdf}
-\caption{(a) Certified simultaneous $\CGLMP_d$ violations $\IC_d(\rho_{AB}) > 2$ and $\IC_d(\rho_{AC}) > 2$ across dimensions $d \ge 3$ (triangles at $d = 3$ show $w_9$; $4 \le d \le 11$ use $W^{(d)}$; $d \ge 12$ use $P_{\deg 5}$). (b) Rigorous analytic $O(1/d^2)$ lower bounds derived from~\eqref{eq:trap-bound} and~\eqref{eq:d0-criterion}, crossing the classical bound $2$ strictly below the certified threshold $d_0 = 78$.}
-\label{fig:alld}
-\end{figure}
-
-\section{Proof of Theorem~\ref{thm:dichotomy}: Shared-Settings Monogamy, All-\texorpdfstring{$d$}{d} Symmetric Extendibility, and the \texorpdfstring{$d = 2$}{d = 2} vs.\ \texorpdfstring{$d \ge 3$}{d >= 3} Boundary}
+\section{Proof of Theorem~\ref{thm:dichotomy}: Shared-Labeling Monogamy, Symmetric Extendibility, and the \texorpdfstring{$d = 2$}{d = 2} vs.\ \texorpdfstring{$d \ge 3$}{d >= 3} Boundary}
 \label{sec:dichotomy}
 
 \subsection{Proof of Theorem~\ref{thm:dichotomy}(a) and (b)}
 
 Let $\IC(A_1, A_2; B_1, B_2) = T_{11}(A_1, B_1) + T_{21}(A_2, B_1) + T_{22}(A_2, B_2) + T_{12}(A_1, B_2) \le L$ be any linear two-setting $d$-outcome Bell inequality with classical local bound $L$ (for $\CGLMP_d$, $L = 2$ and each $T_{xy}$ is a linear combination of joint probabilities $P(A_x = a, B_y = b)$).
-Let $\{E^{(A_x)}_a\}$, $\{F^{(B_y)}_b\}$, and $\{G^{(C_z)}_c\}$ be arbitrary $d$-outcome POVMs on $\mathcal{H}_A, \mathcal{H}_B, \mathcal{H}_C$ respectively, and form the Bell operators $B_{AB}(A_1, A_2; B_1, B_2)$ and $B_{AC}(A_1, A_2; C_1, C_2)$ using the \emph{same} Alice POVMs and the \emph{same} outcome labeling on both pairs.
-(If Alice applies a common shift $A_x' = (A_x + s)\bmod d$ to both $x = 1, 2$ on $AC$, replacing $C_y$ by $(C_y - s)\bmod d$ absorbs $s$ identically into Charlie.)
+Let $\{E^{(A_x)}_a\}$, $\{F^{(B_y)}_b\}$, and $\{G^{(C_z)}_c\}$ be arbitrary $d$-outcome POVMs on $\mathcal{H}_A, \mathcal{H}_B, \mathcal{H}_C$ respectively, and form $B_{AB}(A_1, A_2; B_1, B_2)$ and $B_{AC}(A_1, A_2; C_1, C_2)$ using the \emph{same} Alice POVMs and \emph{identical} outcome labeling on both pairs.
 
 Following the regrouping principle of Pawlowski and Brukner~\cite{Pawlowski2009}, observe the exact operator identity
 \begin{equation}
@@ -584,13 +660,13 @@ B_{AB}(A_1, A_2; B_1, B_2) + B_{AC}(A_1, A_2; C_1, C_2)
 = B_{A, BC}(A_1, A_2; B_1, C_2) + B_{A, BC}(A_1, A_2; C_1, B_2),
 \end{equation}
 where $B_{A, BC}(A_1, A_2; B_1, C_2)$ is the bipartite Bell operator between Alice and the composite partner $BC$ whose two measurement settings are $B_1 \otimes \Id_C$ and $\Id_B \otimes C_2$, and similarly $B_{A, BC}(A_1, A_2; C_1, B_2)$ uses $\Id_B \otimes C_1$ and $B_2 \otimes \Id_C$.
-Crucially, in each regrouped Bell operator, the two settings on $BC$ act on distinct tensor factors and therefore \emph{commute}: $[F^{(B_1)}_b \otimes \Id_C,\, \Id_B \otimes G^{(C_2)}_c] = 0$.
-Consequently, for any tripartite quantum state $\rho_{ABC}$, the product operators $M_{b, c} := F^{(B_1)}_b \otimes G^{(C_2)}_c$ form a valid joint POVM on $BC$, generating well-defined joint probabilities
+In each regrouped operator, the two partner settings act on distinct tensor factors and commute: $[F^{(B_1)}_b \otimes \Id_C,\, \Id_B \otimes G^{(C_2)}_c] = 0$.
+Consequently, for any tripartite quantum state $\rho_{ABC}$, the product operators $M_{b, c} := F^{(B_1)}_b \otimes G^{(C_2)}_c$ form a valid joint POVM on $BC$, generating joint probabilities
 \[
 P_x(a, b, c) := \Tr\!\bigl((E^{(A_x)}_a \otimes F^{(B_1)}_b \otimes G^{(C_2)}_c)\,\rho_{ABC}\bigr) \ge 0 \qquad (x \in \{1, 2\})
 \]
 with identical $BC$ marginal $P(b, c) := \sum_a P_1(a, b, c) = \sum_a P_2(a, b, c) = \Tr((\Id_A \otimes M_{b,c})\rho_{ABC})$.
-Define a four-variable joint probability distribution on $\mathbb{Z}_d^4$ by
+Define a four-variable joint distribution on $\mathbb{Z}_d^4$ by
 \[
 p_{\mathrm{LHV}}(a_1, a_2, b_1, c_2) :=
 \begin{cases}
@@ -598,54 +674,61 @@ p_{\mathrm{LHV}}(a_1, a_2, b_1, c_2) :=
 0 & \text{if } P(b_1, c_2) = 0.
 \end{cases}
 \]
-Clearly $p_{\mathrm{LHV}} \ge 0$, $\sum p_{\mathrm{LHV}} = 1$, and its pairwise marginals match the exact quantum probabilities for all four pairs $(A_1, B_1)$, $(A_2, B_1)$, $(A_2, C_2)$, and $(A_1, C_2)$.
-Therefore the correlations of $(A_1, A_2; B_1, C_2)$ admit an explicit local hidden variable model, which implies that every tripartite state $\rho_{ABC}$ satisfies
-\[
-\Tr\!\bigl(B_{A, BC}(A_1, A_2; B_1, C_2)\,\rho_{ABC}\bigr) \le L,
-\qquad \text{hence} \qquad
-B_{A, BC}(A_1, A_2; B_1, C_2) \preceq L\Id.
-\]
-By symmetry, $B_{A, BC}(A_1, A_2; C_1, B_2) \preceq L\Id$ holds as well, and summing via~\eqref{eq:regroup-op} proves~\eqref{eq:shared-op}.
+Because $P(b_1, c_2) = 0$ forces $P_1(a_1, b_1, c_2) = P_2(a_2, b_1, c_2) = 0$ by positivity, we have $p_{\mathrm{LHV}} \ge 0$, $\sum p_{\mathrm{LHV}} = 1$, and all four pairwise marginals match the exact quantum probabilities for $(A_1, B_1)$, $(A_2, B_1)$, $(A_2, C_2)$, and $(A_1, C_2)$.
+Hence $\Tr(B_{A, BC}(A_1, A_2; B_1, C_2)\,\rho_{ABC}) \le L$ for every state $\rho_{ABC}$, yielding $B_{A, BC}(A_1, A_2; B_1, C_2) \preceq L\Id$; by symmetry $B_{A, BC}(A_1, A_2; C_1, B_2) \preceq L\Id$, and summing via~\eqref{eq:regroup-op} proves~(a)(i).
 
-For part~(b), suppose $\rho_{AB}$ admits a two-symmetric extension $\rho_{ABC}$ satisfying $\Tr_C(\rho_{ABC}) = \Tr_B(\rho_{ABC}) = \rho_{AB}$.
-For any choice of $d$-outcome POVMs $(A_1, A_2)$ on Alice and $(B_1, B_2)$ on Bob, set Charlie's POVMs equal to Bob's ($C_y = B_y$).
-Then $\Tr(B_{AC}(A_1, A_2; B_1, B_2)\rho_{ABC}) = \Tr(B_{AB}(A_1, A_2; B_1, B_2)\rho_{ABC})$ with identical Alice observables and identical outcome labelings.
-Applying~\eqref{eq:shared-op} with $L = 2$ gives $2\,\Tr(B_{AB}\rho_{AB}) \le 4$, hence $\Tr(B_{AB}\rho_{AB}) \le 2$.
-Taking the supremum over all local $d$-outcome POVMs proves $\BC_{\CGLMP_d}(\rho_{AB}) \le 2$ for every $d \ge 2$. (This also aligns directly with the symmetric-extension LHV theorem of Terhal, Doherty, and Schwab~\cite{Terhal2003}: a two-symmetric extension induces a two-setting LHV model on Bob's side.) \qed
+For~(a)(ii), if $\IC$ is invariant under simultaneous cyclic shifts $(a_1, a_2, b_1, b_2) \mapsto (a_1 + s, a_2 + s, b_1 + s, b_2 + s)\pmod{d}$ (which holds for $\CGLMP_d$ because~\eqref{eq:cglmp-def} depends only on modular differences $a_x - b_y \bmod d$), then shifting Alice's outcomes by a common offset $A_x' = (A_x + s)\bmod d$ on $AC$ is equivalent to retaining unmodified Alice outcomes $(A_1, A_2)$ and shifting Charlie's outcomes by $C_y' = (C_y - s)\bmod d$, reducing directly to~(a)(i).
+To see that simultaneous translation covariance is indispensable, take $d = 4$, set $f(0) = f(1) = +1$, $f(2) = f(3) = -1$, and define a four-outcome Bell functional by applying CHSH ($L = 2$) to the binary values $f(a)$ and $f(b)$.
+Since the ordered pairs $(f(a), f((a+1)\bmod 4))$ for $a \in \mathbb{Z}_4$ realize all four sign combinations $(+,+), (+,-), (-,-), (-,+)$, Alice can hold two qubits (padded to $\mathbb{C}^4$), share one maximally entangled singlet/Bell pair with Bob and an independent one with Charlie, measure $Z \otimes Z$ or $X \otimes X$, and encode the two binary outcomes into $a \in \mathbb{Z}_4$.
+Then $f(A_x)$ reads the first qubit while the common $+1$ shift $f((A_x + 1)\bmod 4)$ reads the second qubit, achieving $\IC_{AB} + \IC_{AC} = 4\sqrt{2} > 4$ (verified in \texttt{tests/test\_adversarial.py}).
 
-\subsection{Why Opposite Outcome Relabeling Fails at \texorpdfstring{$d = 2$}{d = 2}, Succeeds for All \texorpdfstring{$d \ge 4$}{d >= 4}, and Why Haar Sampling Missed It}
+For part~(b), let $\rho_{AB}$ admit a two-symmetric extension $\rho_{ABC}$ satisfying $\Tr_C(\rho_{ABC}) = \Tr_B(\rho_{ABC}) = \rho_{AB}$.
+For any choice of $d$-outcome POVMs $(A_1, A_2)$ on Alice and $(B_1, B_2)$ on Bob, setting Charlie's POVMs equal to Bob's ($C_y = B_y$) gives $\Tr(B_{AC}(A_1, A_2; B_1, B_2)\rho_{ABC}) = \Tr(B_{AB}(A_1, A_2; B_1, B_2)\rho_{ABC})$ with identical Alice observables and identical outcome labelings.
+Applying~\eqref{eq:shared-op} with $L = 2$ yields $2\,\Tr(B_{AB}\rho_{AB}) \le 4$, hence $\Tr(B_{AB}\rho_{AB}) \le 2$; taking the supremum over all local $d$-outcome POVMs gives $\BC_{\mathrm{POVM}}(\rho_{AB}) \le 2$ for every $d \ge 2$.
+(As noted in Section~\ref{sec:intro}, this implication already follows in greater generality from Theorem~2 of Terhal, Doherty, and Schwab~\cite{Terhal2003}.) \qed
 
-The algebraic mechanism separating Theorem~\ref{thm:dichotomy} from Theorems~\ref{thm:d3} and~\ref{thm:alld} is transparent:
+\subsection{The \texorpdfstring{$d = 2$}{d = 2} vs.\ \texorpdfstring{$d \ge 3$}{d >= 3} Boundary and Sampling Context}
+
+The algebraic mechanism separating Theorem~\ref{thm:dichotomy} from Theorems~\ref{thm:alld} and~\ref{thm:d3} is transparent:
 \begin{enumerate}
-\item \textbf{Breaking the regrouping symmetry.} When Alice uses $A_1' = (A_1 - 1)\bmod d$ and $A_2' = (A_2 + 1)\bmod d$ on $AC$, regrouping $(B_1, C_2)$ pairs $(A_1, A_2)$ against $B_1$ with $(A_1 - 1, A_2 + 1)$ against $C_2$. Because $A_1$ and $A_2$ are shifted in opposite directions, the relative offset between $A_1' - A_1$ and $A_2' - A_2$ is $2 \pmod{d}$, which cannot be absorbed into $C_2$. The regrouped functional $(A_1, A_2; B_1, C_2)$ is therefore \emph{no longer} a valid $\CGLMP_d$ functional with classical bound $2$ whenever $2 \not\equiv 0 \pmod{d}$ (i.e., $d \ge 3$).
-\item \textbf{Sharpness at $d = 2$.} At $d = 2$, $-1 \equiv +1 \pmod{2}$, so the opposite shift $(-1, +1)$ is identical to the common shift $(+1, +1)$ and is completely absorbed by relabeling Charlie's outcomes. Moreover, for two-qubit CHSH over traceless $\pm 1$ observables, Toner and Verstraete~\cite{Toner2006} and Kurzynski et al.~\cite{Kurzynski2011} established the quadratic monogamy bound $\BC_{\mathrm{CHSH}}^{\mathrm{Hor}}(\rho_{AB})^2 + \BC_{\mathrm{CHSH}}^{\mathrm{Hor}}(\rho_{AC})^2 \le 8$ even under completely independent local observables on $AB$ and $AC$ (note that degenerate $+I$ observables always allow $\IC_2 = 2$ on any state, so simultaneous strict violation $> 2$ requires non-degenerate traceless observables and is strictly impossible at $d = 2$).
-\item \textbf{Geometric explanation of the Kumari-Ghose-Mann numerical search.} In~\cite{Kumari2017}, $50\,000$ Haar-random pure three-qutrit states were sampled on $(\mathbb{C}^3)^{\otimes 3}$. A Haar-random pure state on $\mathbb{C}^3 \otimes \mathbb{C}^3 \otimes \mathbb{C}^3$ has reduced two-qutrit states of average purity $\mathbb{E}[\Tr(\rho_{AB}^2)] = \frac{3 + 9}{27 + 1} = \frac{3}{7} \approx 0.4286$, lying deep inside the local polytope where $\BC_{\CGLMP_3}(\rho) < 2$. Even conditioned on one reduced pair violating $\CGLMP_3$, the simultaneous-violation locus in Theorem~\ref{thm:d3} lies in a narrow twisted-symmetry corner ($\IC_3 \approx 2.025$ vs.\ local bound $2$), explaining why uniform sampling and the two specific families of~\cite[Eqs.~(27) and~(28)]{Kumari2017} did not encounter it.
+\item \textbf{Breaking the regrouping obstruction.} For deterministic assignments $(a_1, a_2, b_1, b_2) \in \mathbb{Z}_d^4$, the $\CGLMP_d$ functional~\eqref{eq:cglmp-def} admits the compact modular-residue form
+\[
+\IC_d = 4 - \frac{2}{d - 1}\sum_{j=1}^{4} r_j,
+\]
+where $r_1 = [a_1 - b_1]_d$, $r_2 = [b_1 - a_2 - 1]_d$, $r_3 = [a_2 - b_2]_d$, and $r_4 = [b_2 - a_1]_d$ denote residues in $\{0, \dots, d - 1\}$.
+Normally $r_1 + r_2 + r_3 + r_4 \equiv -1 \pmod{d}$, forcing $\sum r_j \ge d - 1$ and hence $\IC_d \le 2$.
+Under the opposite cyclic relabeling $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$ on $AC$, the relative offset $(+1) - (-1) \equiv 2 \pmod{d}$ cannot be absorbed into Charlie whenever $2 \not\equiv 0 \pmod{d}$ ($d \ge 3$).
+In the regrouped functional pairing $(A_1', A_2')$ against $C_1$ with $(A_1, A_2)$ against $B_2$, the four modular residues $([a_1 + 1 - c_1]_d, [c_1 - a_2]_d, [a_2 - b_2]_d, [b_2 - a_1]_d)$ sum to $+1 \pmod{d}$, lowering their minimum sum from $d - 1$ to $1$ and raising the deterministic maximum to $4 - \frac{2}{d - 1} > 2$ for all $d \ge 3$.
+While this removes the Pawlowski-Brukner obstruction for all $d \ge 3$, actual simultaneous quantum violation still requires constructive witnesses as established in Theorems~\ref{thm:alld} and~\ref{thm:d3}.
+\item \textbf{Exact boundary at $d = 2$.} At $d = 2$, $+1 \equiv -1 \pmod{2}$, so the opposite cyclic shift $(+1, -1)$ collapses to a common shift absorbable into Charlie. Moreover, for arbitrary three-qubit states with \emph{independent} local projective measurement directions on $AB$ and $AC$, Cheng and Hall~\cite[Eq.~(1)]{Cheng2017} proved the quadratic CHSH monogamy inequality $\BC_{\mathrm{CHSH}}^{\mathrm{Hor}}(\rho_{AB})^2 + \BC_{\mathrm{CHSH}}^{\mathrm{Hor}}(\rho_{AC})^2 \le 8$ (strengthening the shared-Alice-setting results of Toner and Verstraete~\cite{Toner2006} and Kurzynski et al.~\cite{Kurzynski2011}). Because every binary POVM is a convex combination of projective binary measurements and degenerate binary projections yield classical correlations ($\le 2$), strict simultaneous CHSH violation $> 2$ is impossible at $d = 2$ even over arbitrary binary POVMs.
+\item \textbf{Heuristic context for Haar-random qutrit sampling.} In~\cite{Kumari2017}, $50\,000$ Haar-random pure three-qutrit states were sampled on $(\mathbb{C}^3)^{\otimes 3}$. Such states have average reduced purity $\mathbb{E}[\Tr(\rho_{AB}^2)] = \frac{3 + 9}{27 + 1} = \frac{3}{7} \approx 0.4286$. While purity $3/7$ does \emph{not} mathematically preclude $\CGLMP_3$ violation (and by continuity any strict simultaneous violation persists on an open neighborhood of tripartite states), heuristic concentration of typical two-qutrit marginals toward the maximally mixed state, combined with the modest violation margin above $2$, plausibly explains why uniform random sampling and the two specific families of~\cite[Eqs.~(34a) and~(34b)]{Kumari2017} did not encounter a simultaneous violation.
 \end{enumerate}
 
 \section{Reproducibility and Verification Architecture}
 \label{sec:repro}
 
-Every mathematical claim in this paper is backed by a five-layer verification repository (\url{https://github.com/lluiseriksson/cglmp-monogamy-resolution}, MIT license) with strictly separated verification scopes, summarized in Table~\ref{tab:repro}.
+The verification repository (MIT license, hosted at \href{https://github.com/lluiseriksson/cglmp-monogamy-resolution}{\texttt{github.com/\allowbreak lluiseriksson/\allowbreak cglmp-monogamy-resolution}} and checked continuously via GitHub Actions on Python~3.12 with \texttt{python-flint}, \texttt{sympy}, \texttt{mpmath}, \texttt{pytest}, and Lean~4.36.0) separates all computational and formal checks into five explicit layers (Table~\ref{tab:repro}).
+All 74 finite-dimension enclosures ($4 \le d \le 77$) and the two qutrit spectral enclosures are archived in \texttt{verify/\allowbreak certified\_\allowbreak results.json}.
 
 \begin{table}[t]
 \centering
-\caption{Exact coverage separation across the five verification layers.}
+\caption{Exact verification scope and separation of responsibilities across the five repository layers.}
 \label{tab:repro}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
 \toprule
-Layer / Script & Arithmetic / Kernel & Exact scope certified \\
+Layer / Script & Kernel / Arithmetic & Exact scope verified (and explicit boundaries) \\
 \midrule
-\texttt{verify/\allowbreak verify\_\allowbreak zero\_\allowbreak float.py} & AST $(0,0,0)$: exact \texttt{Fraction}, SymPy, $80$-digit FLINT-Arb & Stages 0 to 6: self-AST audit; exact $\mathbb{Q}(\sqrt{3})$ verification of Thm~\ref{thm:d3}(a); exact $\mathbb{Q}(\sqrt{3},i)$ raw-projector verification of Thm~\ref{thm:d3}(b); raw-projector identities for $d = 2,\dots,6$ and exhaustive LHV $= 2$ for $d = 2, 3, 4$; exact symbolic Faulhaber 1D reduction and $d = 12$ 2D-vs-1D identity; FLINT-Arb continuum quadrature and $C^2$ bounds certifying $d_0 = 78$; direct FLINT-Arb certification for all $4 \le d \le 77$. \\
+\texttt{verify/\allowbreak verify\_\allowbreak zero\_\allowbreak float.py} & AST $(0,0,0)$ (no Python \texttt{float}); exact \texttt{Fraction}, SymPy, $80$-digit FLINT-Arb ball arithmetic & Stages 0 to 6: self-AST audit; exact $\mathbb{Q}(\sqrt{3})$ verification of $w_{27}$ + Arb Cholesky global 27D enclosure for $\frac{1}{2}\lambda_{\max}(H_3)$; exact $\mathbb{Q}(\sqrt{3}, i)$ raw-projector verification of $M_{AB}, M_{AC}, w_9, w_{9,\mathrm{small}}$ + Arb Cholesky 9D minimax enclosure at $t_*$; Arb enclosure checks ($< 10^{-60}$) of Proposition~\ref{prop:matrix-elements} ($d=2,\dots,6$), direct classical outcome-relabeling check + inverse-shift control at $d=4$, and exact LHV $= 2$ ($d=2,3,4$); exact symbolic Faulhaber reduction + exact-$\mathbb{Q}$ $d=12$ 2D-vs-1D identity; Arb continuum quadrature and $C^2$ bounds certifying $d_0 = 78$; direct Arb certification for all $4 \le d \le 77$. \\
 \addlinespace[3pt]
-\texttt{verify/\allowbreak hp\_check.py} & Independent $60$-digit \texttt{mpmath} & Cross-checks all Thm~\ref{thm:d3}(a,b) witnesses, $27 \times 27$ Householder optimum, $9 \times 9$ KGM optimum, single-pair $\CGLMP_d$ maxima ($d = 2,\dots,6$), all $W^{(4)}$ to $W^{(11)}$, and direct 2D evaluations of $P_{\deg 5}$ at $d \in \{12, 16, 20, 30, 40, 60\}$ (\texttt{HP\_ALL\_PASS}). \\
+\texttt{verify/\allowbreak hp\_check.py} & Independent $60$-digit \texttt{mpmath} & Cross-checks all $d=3$ witnesses and optima (verifying agreement $< 10^{-45}$ with stored Arb midpoints and containment in Arb Cholesky intervals), single-pair $\CGLMP_d$ maxima ($d=2,\dots,6$), all $W^{(4)}$ to $W^{(11)}$, and direct 2D evaluations of $P_{\deg 5}$ at $d \in \{12,16,20,30,40,60\}$ to $< 10^{-45}$ (\texttt{HP\_ALL\_PASS}). \\
 \addlinespace[3pt]
-\texttt{verify/\allowbreak check\_\allowbreak tex\_\allowbreak parity.py} & Regex / cell parser & Parses Tables~\ref{tab:d3}, \ref{tab:alld}, and~\ref{tab:bernstein-coeffs} and inline constants in \texttt{paper/main.tex} and verifies digit-for-digit agreement with \texttt{certified\_results.json}, \texttt{hp\_results.json}, and \texttt{witnesses.py}. \\
+\texttt{verify/\allowbreak check\_\allowbreak tex\_\allowbreak parity.py} & Table / matrix parser & Programmatically parses all cells of Tables~\ref{tab:alld}, \ref{tab:d3}, and~\ref{tab:bernstein-coeffs}, all eight Appendix~\ref{app:witnesses} matrices $W^{(4)}$ to $W^{(11)}$, and key inline constant strings against \texttt{certified\_results.json}, \texttt{hp\_results.json}, and \texttt{witnesses.py}. \\
 \addlinespace[3pt]
-\texttt{tests/\allowbreak test\_\allowbreak adversarial.py} & \texttt{pytest -W error} ($9$ tests) & Adversarial negative controls: shared-settings $\lambda_{\max} = 4$ ($d=2,3,4$); common-shift absorbability; $d=2$ CHSH immunity over $30$ random $U_A \in U(2)$; $25$ random two-symmetrically extendible states at $d = 3, 4$; raw $d^3$-space projector checks at $d = 3, 4, 5$; wrong-sign gauge failure; AST $(0,0,0)$ invariant. \\
+\texttt{tests/\allowbreak test\_\allowbreak adversarial.py} & \texttt{pytest -W error} ($11$ tests) & Adversarial controls: POVM validity; shared-labeling $\lambda_{\max} = 4$ ($d=2,3,4$); common-shift absorbability for $\CGLMP_d$; \emph{non-covariant} $d=4$ common-shift counterexample ($\IC_{AB}+\IC_{AC} = 4\sqrt{2}$); $d=2$ CHSH immunity over $30$ random $U_A \in U(2)$; $25$ random two-symmetrically extendible states ($d=3,4$); direct raw-projector classical outcome-relabeling check + inverse-shift negative control ($d=4,5$); wrong-sign gauge failure; AST audit. \\
 \addlinespace[3pt]
-\texttt{lean/\allowbreak CglmpMonogamy/} & Pure-Init Lean~4.36.0 (\texttt{--wfail}, \texttt{leanchecker --fresh}) & Formalizes ordered ring $\mathbb{Z}[\sqrt{3}]$; Thm~\ref{thm:d3}(a) orthogonality, involution, $S$-symmetry, $R$-antisymmetry, exact $\langle B_{AB}\rangle = \langle B_{AC}(U_H)\rangle > 2$, and $\rho_{AB} \ne \rho_{AC}$; Thm~\ref{thm:d3}(b) exact $w_9$ and $w_{9,\mathrm{small}}$ violations; Thm~\ref{thm:dichotomy} regrouping identity, symmetric-extension bound, $d=2$ vs.\ $d \ge 3$ shift dichotomy, and exhaustive LHV $= 2$ for $d = 2, 3, 4$. Standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ (zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or \texttt{Classical.choice}). Analytic FLINT-Arb bounds for $d \ge 4$ are verified in \texttt{verify\_zero\_float.py}, not in Lean~4. \\
+\texttt{lean/\allowbreak CglmpMonogamy/} & Pure-Init Lean~4.36.0 (\texttt{--wfail}, \texttt{leanchecker --fresh}) & \textbf{Formalized:} selected $\mathbb{Z}[\sqrt{3}]$ integer-pair operations and positivity lemmas; finite integer/$\mathbb{Z}[\sqrt{3}]$ certificates on pre-encoded scaled matrices for $w_{27}$ (orthogonality, $S$-symmetry, $R$-antisymmetry, quadratic forms $> 2$, unequal diagonal entries $99 \ne 51$) and $w_9, w_{9,\mathrm{small}}$; elementary integer regrouping implications ($I_{AB}+I_{AC}=R_1+R_2 \le 2L$, equal-marginal $\le L$), modular shift dichotomy ($d=2$ vs.\ $d \ge 3$), and exhaustive finite LHV $= 2$ ($d=2,3,4$). Standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ (zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}/\texttt{Classical.choice}). \textbf{Not formalized in Lean} (proved analytically and checked in SymPy/Arb): complex Fourier projector derivations, POVM joint measurability, LHV construction, operator positivity/partial traces, general symmetric-extension and Cheng-Hall theorems, and all-$d \ge 4$ Faulhaber/Arb bounds. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -654,7 +737,7 @@ Layer / Script & Arithmetic / Kernel & Exact scope certified \\
 \section{Complete Explicit Integer Witnesses and Polynomial Data}
 \label{app:witnesses}
 
-To make this manuscript completely self-contained, we record all explicit integer witnesses and exact symbolic data used in Theorems~\ref{thm:d3} and~\ref{thm:alld}.
+To make this manuscript self-contained, we record all explicit integer witnesses and exact symbolic data used in Theorems~\ref{thm:alld} and~\ref{thm:d3}.
 
 \subsection{Three-Qutrit Witnesses (\texorpdfstring{$d = 3$}{d = 3})}
 
@@ -788,6 +871,11 @@ M.~Kumari, S.~Ghose, and R.~B.~Mann,
 \emph{Sufficient condition for nonexistence of symmetric extension of qudits using Bell inequalities},
 Phys.\ Rev.\ A \textbf{96}, 012128 (2017), arXiv:1704.06516.
 
+\bibitem{TruReturing2026}
+TruReturing Research Observatory (The Omega Institute),
+\emph{Refutation of the Kumari-Ghose-Mann $\CGLMP_3$ monogamy conjecture},
+public research dossier (\url{https://www.trureturing.org/research/kumari-2017-cglmp-monogamy/}, repository commit \texttt{30cf5490}, October 2026).
+
 \bibitem{Collins2002}
 D.~Collins, N.~Gisin, N.~Linden, S.~Massar, and S.~Popescu,
 \emph{Bell inequalities for arbitrarily high-dimensional systems},
@@ -797,6 +885,11 @@ Phys.\ Rev.\ Lett.\ \textbf{88}, 040404 (2002), arXiv:quant-ph/0106024.
 A.~Acin, T.~Durt, N.~Gisin, and J.~I.~Latorre,
 \emph{Quantum nonlocality in two three-level systems},
 Phys.\ Rev.\ A \textbf{65}, 052325 (2002), arXiv:quant-ph/0111143.
+
+\bibitem{Chen2006}
+J.-L.~Chen, C.~Wu, L.~C.~Kwek, C.~H.~Oh, and M.-L.~Ge,
+\emph{Violating Bell inequalities maximally for two $d$-dimensional systems},
+Phys.\ Rev.\ A \textbf{74}, 032106 (2006), arXiv:quant-ph/0507227.
 
 \bibitem{Terhal2003}
 B.~M.~Terhal, A.~C.~Doherty, and D.~Schwab,
@@ -823,6 +916,11 @@ J.~Chen, Z.~Ji, D.~Kribs, N.~Lutkenhaus, and B.~Zeng,
 \emph{Symmetric extension of two-qubit states},
 Phys.\ Rev.\ A \textbf{90}, 032318 (2014), arXiv:1310.3530.
 
+\bibitem{Brunner2012}
+N.~Brunner and T.~Vertesi,
+\emph{Persistency of entanglement and nonlocality in multipartite quantum systems},
+Phys.\ Rev.\ A \textbf{86}, 042113 (2012), arXiv:1207.3986.
+
 \bibitem{Scarani2001}
 V.~Scarani and N.~Gisin,
 \emph{Quantum communication between $N$ partners and Bell's inequalities},
@@ -847,6 +945,16 @@ Phys.\ Rev.\ Lett.\ \textbf{102}, 030403 (2009), arXiv:0810.1175.
 P.~Kurzynski, T.~Paterek, R.~Ramanathan, W.~Laskowski, and D.~Kaszlikowski,
 \emph{Correlation complementarity yields Bell monogamy relations},
 Phys.\ Rev.\ Lett.\ \textbf{106}, 180402 (2011), arXiv:1010.2012.
+
+\bibitem{Augusiak2014}
+R.~Augusiak, M.~Demianowicz, M.~Pawlowski, J.~Tura, and A.~Acin,
+\emph{Elemental and tight monogamy relations in nonsignalling theories},
+Phys.\ Rev.\ A \textbf{90}, 052323 (2014), arXiv:1307.6390.
+
+\bibitem{Cheng2017}
+S.~Cheng and M.~J.~W.~Hall,
+\emph{Anisotropic invariance and the distribution of quantum correlations},
+Phys.\ Rev.\ Lett.\ \textbf{118}, 010401 (2017), arXiv:1610.09302.
 
 \end{thebibliography}
 

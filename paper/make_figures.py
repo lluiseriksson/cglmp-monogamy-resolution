@@ -105,8 +105,8 @@ def main():
     ax1.fill([2.00, 2.05, 2.05, 2.00], [2.00, 2.00, 2.05, 2.05], color="#fde8e8", alpha=0.7, label=r"Monogamy violation ($>2, >2$)")
     xs_line = [1.90, 2.05]
     ys_line = [4.0 - x for x in xs_line]
-    ax1.plot(xs_line, ys_line, "--", color="#334155", lw=1.4, label=r"Shared-settings bound ($\mathcal{I}_{AB}+\mathcal{I}_{AC}=4$)")
-    ax1.plot([1.90, 2.00], [1.90, 2.00], "-", color="#0f766e", lw=2.2, label=r"2-sym. ext. segment ($\rho_{AB}=\rho_{AC}$)")
+    ax1.plot(xs_line, ys_line, "--", color="#334155", lw=1.4, label=r"Shared-labeling bound ($\mathcal{I}_{AB}+\mathcal{I}_{AC}=4$)")
+    ax1.scatter([2.0], [2.0], s=48, marker="x", color="#0f766e", lw=2.0, zorder=6, label=r"Max identical-setting equal-marginal ($\rho_{AB}=\rho_{AC}$, $\leq 2$)")
     ax1.axvline(2.0, color="#64748b", lw=0.9, ls=":")
     ax1.axhline(2.0, color="#64748b", lw=0.9, ls=":")
 
@@ -117,10 +117,10 @@ def main():
     w9_ac = float(mp.mpf(hp["theorem1b"]["w9_ac"]))
     kgm_opt = float(mp.mpf(hp["theorem1b"]["opt_balanced"]))
 
-    ax1.scatter([w27_v], [w27_v], s=55, marker="o", color="#b91c1c", zorder=5, label=r"Thm 1(a) $w_{27}$ ($\frac{97+46\sqrt{3}}{88}$)")
-    ax1.scatter([h_opt], [h_opt], s=55, marker="D", color="#dc2626", facecolors="none", lw=1.5, zorder=5, label=r"Thm 1(a) $U_H$ opt ($2.0208$)")
-    ax1.scatter([w9_ab], [w9_ac], s=60, marker="s", color="#1d4ed8", zorder=5, label=r"Thm 1(b) $w_9$ (KGM 12-angle)")
-    ax1.scatter([kgm_opt], [kgm_opt], s=65, marker="*", color="#1e40af", zorder=5, label=r"Thm 1(b) KGM opt ($2.0251$)")
+    ax1.scatter([w27_v], [w27_v], s=55, marker="o", color="#b91c1c", zorder=5, label=r"Thm 2(a) $w_{27}$ ($\frac{97+46\sqrt{3}}{88}$)")
+    ax1.scatter([h_opt], [h_opt], s=55, marker="D", color="#dc2626", facecolors="none", lw=1.5, zorder=5, label=r"Thm 2(a) $U_H$ opt ($2.0208$)")
+    ax1.scatter([w9_ab], [w9_ac], s=60, marker="s", color="#1d4ed8", zorder=5, label=r"Thm 2(b) $w_9$ (KGM 12-angle)")
+    ax1.scatter([kgm_opt], [kgm_opt], s=65, marker="*", color="#1e40af", zorder=5, label=r"Thm 2(b) KGM opt ($2.0251$)")
 
     ax1.set_xlim(1.94, 2.042)
     ax1.set_ylim(1.94, 2.042)
@@ -211,7 +211,7 @@ def main():
     ax1.set_ylim(1.995, 2.082)
     ax1.set_xlabel(r"Local Hilbert-space dimension $d$")
     ax1.set_ylabel(r"CGLMP$_d$ value $\mathcal{I}_d$")
-    ax1.set_title(r"(a) Unconditional simultaneous violation for all $d \geq 3$")
+    ax1.set_title(r"(a) Simultaneous CGLMP$_d$ violation for $d \geq 3$ ($d \geq 4$: relabeled Fourier)")
     ax1.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=7.3)
     ax1.grid(True, alpha=0.25)
 

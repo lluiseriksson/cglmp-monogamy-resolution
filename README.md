@@ -1,26 +1,23 @@
-# Disproof of CGLMP Monogamy in All Dimensions d >= 3 and Unconditional Validation of the Kumari-Ghose-Mann Symmetric-Extendibility Criterion
+# Simultaneous Violation of the CGLMP_d Inequality Under Canonical Fourier Measurements and Cyclic Outcome Relabeling
 
-Author: **Lluis Eriksson**  
-License: **MIT**
+Verification and reproducibility repository for the paper **"Simultaneous Violation of the CGLMP_d Inequality Under Canonical Fourier Measurements and Cyclic Outcome Relabeling"** by Lluis Eriksson (December 2026).
 
-## Overview
+## Main Results
 
-This repository provides a complete, five-layer reproducible verification and Pure-Init Lean 4.36.0 formalization resolving the two-qutrit $\mathrm{CGLMP}_3$ monogamy conjecture of Kumari, Ghose, and Mann (*Phys. Rev. A* **96**, 012128, 2017; `arXiv:1704.06516`) and its higher-dimensional $\mathrm{CGLMP}_d$ generalization across all local dimensions $d \ge 2$:
+1. **Theorem 1 (All $d \ge 4$ Simultaneous Violation with Canonical Fourier Measurements and Identical Alice Observables):** For every integer $d \ge 4$, explicit pure three-qudit states $|\widehat{\Psi}_d\rangle \in (\mathbb{C}^d)^{\otimes 3}$ achieve simultaneous strict violation $\mathcal{I}_d^{\mathrm{can}}(\rho_{AB}) > 2$ and $\mathcal{I}_d^{\mathrm{opp}}(\rho_{AC}) > 2$ when all three parties perform only the canonical rank-one $d$-dimensional Fourier measurements of Collins et al. (2002), Alice measures the exact same two physical observables $(A_1, A_2)$ for both partners, and Alice applies the opposite cyclic outcome relabeling $A_1' = (A_1 + 1)\bmod d$, $A_2' = (A_2 - 1)\bmod d$ solely as classical post-processing on $AC$. Eight explicit small-integer matrices $W^{(4)},\dots,W^{(11)}$ cover $4 \le d \le 11$, and a single fixed degree-5 integer Bernstein polynomial $P_{\deg 5}(x, y)$ sampled on the midpoint grid covers all $d \ge 12$, certified via exact symbolic Faulhaber reduction and 80-digit FLINT-Arb ball arithmetic for all $d \ge d_0 = 78$ and directly for all $4 \le d \le 77$.
+2. **Theorem 2 (Independent Exact Three-Qutrit Witnesses and Certified Optima):** Independent exact algebraic $d = 3$ witnesses complementing the October 2026 TruReturing refutation of Kumari, Ghose, and Mann (PRA 96, 012128, 2017): (a) rational Householder involution $U_H = I_3 - \frac{2}{3}J_3 \in O(3, \mathbb{Q})$ with 27-entry single-digit witness $w_{27}$ ($\|w_{27}\|^2 = 352$) achieving $\mathcal{I}_3(\rho_{AB}) = \mathcal{I}_3(\rho_{AC}) = (97 + 46\sqrt{3})/88 > 2$ and FLINT-Arb Cholesky global 27D optimum enclosure $[2.02081520998468, 2.02081520998469]$; (b) 9-term modular-sector witness $w_9$ strictly inside the 12-angle diagonal-phase family achieving $\mathcal{I}_3(\rho_{AB}) = (144 + 84\sqrt{3})/143 > 2$ and $\mathcal{I}_3(\rho_{AC}) = 288/143 > 2$, with 9D sector minimax enclosure $[2.02506503772190, 2.02506503772192]$ certified at $t_* = 0.46253048307383$.
+3. **Theorem 3 (Structural Dichotomy):** Direct operator derivation of shared-labeling monogamy (building on Pawlowski and Brukner 2009) with its simultaneous translation-covariance hypothesis for common shifts, the all-$d$ symmetric-extendibility consequence (cf. Terhal, Doherty, and Schwab 2003), and the $d = 2$ vs. $d \ge 3$ boundary (citing Cheng and Hall 2017 for independent-setting three-qubit CHSH monogamy).
 
-1. **Theorem 1 ($d = 3$):** Disproves $\mathrm{CGLMP}_3$ monogamy via two exact algebraic pure three-qutrit witnesses:
-   - *(a) Rational Householder twist ($U_H = I_3 - \frac{2}{3}J_3$):* explicit single-digit integer state $w_{27}$ ($\|w_{27}\|^2 = 352$) achieving exact $\mathcal{I}_3(\rho_{AB}) = \mathcal{I}_3(\rho_{AC}) = (97 + 46\sqrt{3})/88 = 2.00766292\dots > 2$ ($6348 > 6241$), with exact twisted symmetry $\rho_{AC} = (U_H \otimes I_3)\rho_{AB}(U_H \otimes I_3) \ne \rho_{AB}$ (optimal eigenstate: $2.02081521\dots$).
-   - *(b) Strictly inside Kumari-Ghose-Mann's 12-angle diagonal-phase family:* explicit 9-state integer witness $w_9$ achieving exact $\mathcal{I}_3(\rho_{AB}) = (144 + 84\sqrt{3})/143 = 2.02442145\dots > 2$ ($21168 > 20164$) and exact rational $\mathcal{I}_3(\rho_{AC}) = 288/143 = 2.01398601\dots > 2$ (balanced optimum: $2.02506504\dots$).
-2. **Theorem 2 (All $d \ge 4$):** Disproves $\mathrm{CGLMP}_d$ monogamy unconditionally for every integer $d \ge 4$ using the *exact same two physical canonical Fourier observables* $(A_1, A_2)$ on Alice with opposite cyclic outcome relabeling $A_1' = (A_1 - 1)\bmod d$, $A_2' = (A_2 + 1)\bmod d$: certified directly in FLINT-Arb ball arithmetic for all $4 \le d \le 77$ and analytically via exact Faulhaber 1D reduction + FLINT-Arb $C^2$ trapezoidal bounds for all $d \ge d_0 = 78$.
-3. **Theorem 3 (All $d \ge 2$):** Proves same-labeling shared-settings monogamy $B_{AB} + B_{AC} \preceq 4I$, unconditionally validating Kumari, Ghose, and Mann's intended symmetric-extendibility criterion for all $d \ge 2$ (no two-symmetrically extendible two-qudit state can violate $\mathrm{CGLMP}_d$).
-
-## Verification Layers
-
-Run `./verify_all.sh` (or each layer individually):
+## Five-Layer Verification Architecture
 
 | Layer | Command | Scope |
 |---|---|---|
-| Zero-float FLINT-Arb | `python3 verify/verify_zero_float.py` | AST `(0,0,0)`; exact `Fraction`/SymPy for Theorem 1(a,b); raw-projector & LHV checks; symbolic Faulhaber 1D reduction; FLINT-Arb continuum bounds certifying $d_0 = 78$ and direct certification for all $4 \le d \le 77$. |
-| 60-digit `mpmath` | `python3 verify/hp_check.py` | Independent 60-digit verification (`HP_ALL_PASS`) of all witnesses, optima, and direct 2D matrix checks. |
-| LaTeX parity audit | `python3 verify/check_tex_parity.py` | Parses actual cells of Tables 1, 2, Bernstein table, and Appendix A matrices in `paper/main.tex` against verified JSON/Python data. |
-| Adversarial `pytest` | `pytest -W error -v tests/test_adversarial.py` | 9 tests including shared-settings, common-shift, $d=2$ CHSH, and random two-symmetrically extendible state negative controls. |
-| Pure-Init Lean 4.36.0 | `cd lean && lake clean && lake build --wfail && lake env lean CglmpMonogamy/AuditAxioms.lean && lake env leanchecker --fresh CglmpMonogamy` | Formalizes $\mathbb{Z}[\sqrt{3}]$, Theorem 1(a,b), Theorem 3 regrouping/symmetric-extension bounds, $d=2$ vs. $d\ge 3$ shift dichotomy, and exhaustive LHV bounds ($d=2,3,4$). Standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$. |
+| 1. Symbolic + FLINT-Arb | `python verify/verify_zero_float.py` | AST `(0,0,0)` zero-Python-float audit; exact $\mathbb{Q}(\sqrt{3})$ and raw-projector $\mathbb{Q}(\sqrt{3}, i)$ $d=3$ proofs; Arb Cholesky spectral enclosures; direct classical outcome-relabeling check ($d=4$); exact-$\mathbb{Q}$ $d=12$ Faulhaber identity; all-$d \ge 78$ tail proof + direct finite $4 \le d \le 77$ certification (`verify/certified_results.json`). |
+| 2. Independent 60-digit | `python verify/hp_check.py` | Independent 60-digit `mpmath` cross-check verifying agreement $< 10^{-45}$ with stored FLINT-Arb midpoints (`HP_ALL_PASS`). |
+| 3. LaTeX Parity Audit | `python verify/check_tex_parity.py` | Parses Tables 1 to 3, Appendix A matrices $W^{(4)}$ to $W^{(11)}$, and key inline constants in `paper/main.tex` (`TEX_PARITY_ALL_PASS`). |
+| 4. Adversarial Controls | `pytest -W error -v tests/test_adversarial.py` | 11 tests including direct raw-projector classical outcome relabeling + inverse-shift negative control, non-covariant $d=4$ common-shift counterexample ($4\sqrt{2} > 4$), shared-labeling monogamy, $d=2$ CHSH immunity, and 2-symmetrically extendible states. |
+| 5. Pure-Init Lean 4.36.0 | `cd lean && lake build --wfail && lake env lean CglmpMonogamy/AuditAxioms.lean && lake env leanchecker --fresh CglmpMonogamy` | Formally checks finite integer/$\mathbb{Z}[\sqrt{3}]$ certificates on pre-encoded $d=3$ matrices, elementary integer regrouping implications, modular shift dichotomy, and exhaustive finite LHV bounds ($d=2,3,4$). Standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$. Raw complex Fourier projector derivations, quantum operator positivity, symmetric-extension proofs, and all-$d \ge 4$ Arb bounds are proved analytically and checked in Layers 1 to 4. |
+
+## License
+
+MIT License (see `LICENSE`).

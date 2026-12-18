@@ -243,3 +243,133 @@ def test_ast_zero_float_invariant():
             assert not (isinstance(node, ast.Constant) and isinstance(node.value, (float, complex)))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 assert node.func.id not in {"float", "complex"}
+
+
+def test_direct_classical_outcome_relabeling_and_sign_control():
+    """Directly compute raw joint probabilities P(a,c|x,y) from UNMODIFIED canonical Fourier projectors,
+    apply classical outcome relabeling a_1'=(a_1+1) mod d, a_2'=(a_2-1) mod d, and verify agreement with
+    I_d(rho_AC) > 2; also verify inverse relabeling (a_1-1, a_2+1) gives negative value (negative control)."""
+    for d, expected_neg_ub in [(4, -1.28), (5, -1.15)]:
+        A, B = build_fourier_projectors(d)
+        W = W_SMALL_D[d]
+        psi = np.zeros(d ** 3, dtype=complex)
+        for b in range(d):
+            for c in range(d):
+                a = (b + c) % d
+                val = W[b][c]
+                psi[a * d * d + b * d + c] = val if (b + c <= d - 1) else (1j * val)
+        psi /= np.linalg.norm(psi)
+        psi_t = psi.reshape(d, d, d)
+        rho_AC = np.einsum("abc,pbq->acpq", psi_t, psi_t.conj()).reshape(d * d, d * d)
+
+        P = np.zeros((2, 2, d, d), dtype=float)
+        for x in range(2):
+            for y in range(2):
+                for a_raw in range(d):
+                    for c_raw in range(d):
+                        M = np.kron(A[x][a_raw], B[y][c_raw])
+                        val_p = np.real(np.trace(rho_AC @ M))
+                        assert val_p >= -1e-13
+                        P[x, y, a_raw, c_raw] = val_p
+                assert abs(np.sum(P[x, y]) - 1.0) < 1e-12
+
+        def eval_classical_cglmp(s1, s2):
+            tot = 0.0
+            for k in range(d // 2):
+                w = 1.0 - 2.0 * k / (d - 1)
+                for a_raw in range(d):
+                    for c_raw in range(d):
+                        a1p = (a_raw + s1) % d
+                        a2p = (a_raw + s2) % d
+                        if (a1p - c_raw) % d == k:
+                            tot += w * P[0, 0, a_raw, c_raw]
+                        if (c_raw - a2p) % d == (k + 1) % d:
+                            tot += w * P[1, 0, a_raw, c_raw]
+                        if (a2p - c_raw) % d == k:
+                            tot += w * P[1, 1, a_raw, c_raw]
+                        if (c_raw - a1p) % d == k:
+                            tot += w * P[0, 1, a_raw, c_raw]
+                        if (a1p - c_raw) % d == (-k - 1) % d:
+                            tot -= w * P[0, 0, a_raw, c_raw]
+                        if (c_raw - a2p) % d == (-k) % d:
+                            tot -= w * P[1, 0, a_raw, c_raw]
+                        if (a2p - c_raw) % d == (-k - 1) % d:
+                            tot -= w * P[1, 1, a_raw, c_raw]
+                        if (c_raw - a1p) % d == (-k - 1) % d:
+                            tot -= w * P[0, 1, a_raw, c_raw]
+            return tot
+
+        val_pos = eval_classical_cglmp(1, -1)
+        val_neg = eval_classical_cglmp(-1, 1)
+        A_opp = [[A[0][(a - 1) % d] for a in range(d)], [A[1][(a + 1) % d] for a in range(d)]]
+        Op_AC = build_cglmp_from_projs(d, A_opp, B)
+        val_op = np.real(np.trace(rho_AC @ Op_AC))
+        assert abs(val_pos - val_op) < 1e-12
+        assert val_pos > 2.05
+        assert val_neg < expected_neg_ub
+
+
+def test_negative_control_noncovariant_common_shift_violates_monogamy():
+    """Verify that without simultaneous translation covariance, a common +1 shift on Alice
+    breaks shared-setting monogamy: d=4 binary coarse-grained CHSH achieves I_AB + I_AC = 4*sqrt(2) > 4."""
+    f = [1, 1, -1, -1]
+    pair_to_a = {(1, 1): 0, (1, -1): 1, (-1, -1): 2, (-1, 1): 3}
+    Z = np.array([[1, 0], [0, -1]], dtype=complex)
+    X = np.array([[0, 1], [1, 0]], dtype=complex)
+    Bp1 = (Z + X) / np.sqrt(2)
+    Bp2 = (Z - X) / np.sqrt(2)
+
+    def eig_projs(M):
+        vals, vecs = np.linalg.eigh(M)
+        return {1: np.outer(vecs[:, 1], vecs[:, 1].conj()), -1: np.outer(vecs[:, 0], vecs[:, 0].conj())}
+
+    AZ = eig_projs(Z)
+    AX = eig_projs(X)
+    B1p = eig_projs(Bp1)
+    B2p = eig_projs(Bp2)
+    A_povm = [{}, {}]
+    for b1 in (1, -1):
+        for b2 in (1, -1):
+            a = pair_to_a[(b1, b2)]
+            A_povm[0][a] = np.kron(AZ[b1], AZ[b2])
+            A_povm[1][a] = np.kron(AX[b1], AX[b2])
+
+    def pad_qubit_povm(qp):
+        P0 = np.zeros((4, 4), dtype=complex)
+        P0[:2, :2] = qp[1]
+        P1 = np.zeros((4, 4), dtype=complex)
+        P2 = np.zeros((4, 4), dtype=complex)
+        P2[:2, :2] = qp[-1]
+        P3 = np.zeros((4, 4), dtype=complex)
+        P3[2:, 2:] = np.eye(2)
+        return [P0, P1, P2, P3]
+
+    B_povm = [pad_qubit_povm(B1p), pad_qubit_povm(B2p)]
+    phi_p = np.array([1, 0, 0, 1], dtype=complex) / np.sqrt(2)
+    rho_A1B = np.outer(phi_p, phi_p.conj())
+
+    rho_AB_full = np.zeros((2, 2, 4, 2, 2, 4), dtype=complex)
+    rho_AC_full = np.zeros((2, 2, 4, 2, 2, 4), dtype=complex)
+    for a1 in range(2):
+        for a1p in range(2):
+            for b in range(2):
+                for bp in range(2):
+                    for a2 in range(2):
+                        rho_AB_full[a1, a2, b, a1p, a2, bp] = 0.5 * rho_A1B[a1 * 2 + b, a1p * 2 + bp]
+                        rho_AC_full[a2, a1, b, a2, a1p, bp] = 0.5 * rho_A1B[a1 * 2 + b, a1p * 2 + bp]
+
+    I_AB = 0.0
+    I_AC = 0.0
+    signs = {(0, 0): 1, (0, 1): 1, (1, 0): 1, (1, 1): -1}
+    for (x, y), sgn in signs.items():
+        Op_AB = np.zeros((16, 16), dtype=complex)
+        Op_AC = np.zeros((16, 16), dtype=complex)
+        for a in range(4):
+            for b in range(4):
+                Op_AB += f[a] * f[b] * np.kron(A_povm[x][a], B_povm[y][b])
+                Op_AC += f[(a + 1) % 4] * f[b] * np.kron(A_povm[x][a], B_povm[y][b])
+        I_AB += sgn * np.real(np.trace(rho_AB_full.reshape(16, 16) @ Op_AB))
+        I_AC += sgn * np.real(np.trace(rho_AC_full.reshape(16, 16) @ Op_AC))
+    assert abs(I_AB - 2 * np.sqrt(2)) < 1e-12
+    assert abs(I_AC - 2 * np.sqrt(2)) < 1e-12
+    assert I_AB + I_AC > 5.65

@@ -59,6 +59,8 @@ def main():
         cleaned = re.sub(r"\\texttt\{[^}]*\}", "", code)
         assert "--" not in cleaned, f"Forbidden '--' on line {lineno}: {line}"
     assert "axiom-free" not in tex.lower() and "no axioms" not in tex.lower(), "Forbidden 'axiom-free' wording!"
+    assert "without floating-point" not in tex.lower(), "Forbidden 'without floating-point' wording for Arb!"
+    assert "A_1 - 1" not in tex and "A_2 + 1" not in tex, "Stale inverted relabeling (A_1 - 1, A_2 + 1) found!"
 
     # 2. Parse REAL cells from Table 1 (tab:d3)
     m1 = re.search(r"\\label\{tab:d3\}.*?\\begin\{tabular\}.*?\\midrule(.*?)\\bottomrule", tex, re.S)

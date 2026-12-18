@@ -22,7 +22,7 @@ theorem symmetric_extension_no_violation {I_AB I_AC L : Int}
     I_AB ≤ L := by
   omega
 
-/-- Why opposite outcome shift `(-1, +1)` collapses to a common shift at `d = 2`:
+/-- Why opposite outcome shift `(+1, -1)` collapses to a common shift at `d = 2`:
     for every `a : Fin 2`, `(a + 1) % 2 = (a + 1) % 2` (since `-1 ≡ +1 (mod 2)`),
     whereas for every `d >= 3`, `(0 + d - 1) % d ≠ (0 + 1) % d`. -/
 theorem d2_opposite_shift_is_common :
@@ -58,7 +58,7 @@ def cglmpDetScaled (d s1 s2 a1 a2 b1 b2 : Nat) : Int :=
   loop half 0
 
 /-- Exhaustive classical LHV bound `I_d <= 2` (scaled: `(d-1)*I_d <= 2*(d-1)`) for `d = 2, 3, 4`
-    under BOTH canonical `(0, 0)` and opposite-shift `(d-1, 1)` Alice outcome labelings. -/
+    under BOTH canonical `(0, 0)` and opposite-shift `(1, d-1)` Alice outcome labelings. -/
 theorem lhv_bound_d2_can :
     ∀ a1 a2 b1 b2 : Fin 2, cglmpDetScaled 2 0 0 a1.val a2.val b1.val b2.val ≤ 2 := by
   decide
@@ -68,7 +68,7 @@ theorem lhv_bound_d3_can :
   decide
 
 theorem lhv_bound_d3_opp :
-    ∀ a1 a2 b1 b2 : Fin 3, cglmpDetScaled 3 2 1 a1.val a2.val b1.val b2.val ≤ 4 := by
+    ∀ a1 a2 b1 b2 : Fin 3, cglmpDetScaled 3 1 2 a1.val a2.val b1.val b2.val ≤ 4 := by
   decide
 
 theorem lhv_bound_d4_can :
@@ -76,7 +76,7 @@ theorem lhv_bound_d4_can :
   decide
 
 theorem lhv_bound_d4_opp :
-    ∀ a1 a2 b1 b2 : Fin 4, cglmpDetScaled 4 3 1 a1.val a2.val b1.val b2.val ≤ 6 := by
+    ∀ a1 a2 b1 b2 : Fin 4, cglmpDetScaled 4 1 3 a1.val a2.val b1.val b2.val ≤ 6 := by
   decide
 
 /-- Exact continuum normalization constant check: `4309 / 1386 > 3` (`I_0` of Bernstein degree-5 witness). -/
