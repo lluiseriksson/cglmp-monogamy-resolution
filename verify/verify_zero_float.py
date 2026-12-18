@@ -543,10 +543,12 @@ def arb_poly_eval(poly_t, x_arb):
 
 
 def sinc_halfpi_jet(s_arb):
-    """Return rigorous Arb enclosures (g, g', g'') for g(s) = sin((pi/2)*s)/s on s in [0, 1/2]."""
-    assert s_arb.lower() >= arb(0) and s_arb.upper() <= arb(1) / arb(2)
+    """Return rigorous Arb enclosures (g, g', g'') for g(s) = sin((pi/2)*s)/s on |s| <= 3/5."""
+    s_bound = arb(3) / arb(5)
+    assert abs(s_arb).upper() <= s_bound
     half_pi = arb.pi() / arb(2)
     N = 18
+    assert (half_pi * s_bound) ** 2 / arb((2 * N + 2) * (2 * N + 3)) < arb(1) / arb(2)
     s2 = s_arb * s_arb
     g0 = arb(0)
     g1 = arb(0)
@@ -563,9 +565,9 @@ def sinc_halfpi_jet(s_arb):
         hp_pow *= half_pi * half_pi
         s_pow_0 *= s2
     hp_tail = (half_pi ** (2 * N + 1)) / arb(factorial(2 * N + 1))
-    r0 = hp_tail * (arb(1) / arb(2)) ** (2 * N) * arb(2)
-    r1 = hp_tail * arb(2 * N) * (arb(1) / arb(2)) ** (2 * N - 1) * arb(2)
-    r2 = hp_tail * arb(2 * N * (2 * N - 1)) * (arb(1) / arb(2)) ** (2 * N - 2) * arb(2)
+    r0 = hp_tail * (s_bound ** (2 * N)) * arb(2)
+    r1 = hp_tail * arb(2 * N) * (s_bound ** (2 * N - 1)) * arb(2)
+    r2 = hp_tail * arb(2 * N * (2 * N - 1)) * (s_bound ** (2 * N - 2)) * arb(2)
     return g0 + arb(0, r0), g1 + arb(0, r1), g2 + arb(0, r2)
 
 
