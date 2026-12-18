@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy mpmath python-flint numpy pytest
+      - name: Run zero-float FLINT-Arb certification
+        run: python verify/verify_zero_float.py
+      - name: Run 60-digit mpmath verification
+        run: python verify/hp_check.py
+      - name: Run LaTeX parity audit
+        run: python verify/check_tex_parity.py
+      - name: Run adversarial pytest suite
+        run: pytest -W error -v tests/test_adversarial.py
+
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Pure-Init Lean 4.36.0 library with --wfail and leanchecker
+        working-directory: lean
+        run: |
+          lake clean
+          lake build --wfail
+          lake env lean CglmpMonogamy/AuditAxioms.lean > /tmp/axioms.txt
+          cat /tmp/axioms.txt
+          python3 -c '
+          import re, pathlib
+          txt = pathlib.Path("/tmp/axioms.txt").read_text()
+          for bad in ("sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler", "Classical.choice"):
+              assert bad not in txt, f"Forbidden axiom {bad} found!"
+          src = "".join(p.read_text() for p in pathlib.Path(".").rglob("*.lean"))
+          for bad in ("sorry", "admit", "native_decide"):
+              assert re.search(rf"\b{bad}\b", src) is None, f"Forbidden token {bad} found!"
+          print("LEAN_AXIOM_AUDIT_PASS")
+          '
+          lake env leanchecker --fresh CglmpMonogamy

@@ -1,0 +1,32 @@
+import CglmpMonogamy.QSqrt3
+import CglmpMonogamy.HouseholderD3
+import CglmpMonogamy.KgmNineState
+import CglmpMonogamy.MonogamyBounds
+
+#print axioms CglmpMonogamy.ZSqrt3.pos_smul
+#print axioms CglmpMonogamy.householder_orthogonal
+#print axioms CglmpMonogamy.householder_involution
+#print axioms CglmpMonogamy.w27_norm2
+#print axioms CglmpMonogamy.w27_S_symmetric
+#print axioms CglmpMonogamy.w27_R_antisymmetric
+#print axioms CglmpMonogamy.d3_householder_AB_exact
+#print axioms CglmpMonogamy.d3_householder_AC_exact
+#print axioms CglmpMonogamy.d3_householder_reduced_gt_two
+#print axioms CglmpMonogamy.d3_householder_violates_monogamy
+#print axioms CglmpMonogamy.d3_householder_twisted_rdm
+#print axioms CglmpMonogamy.d3_householder_not_symmetric_extension
+#print axioms CglmpMonogamy.w9_norm2
+#print axioms CglmpMonogamy.w9_AB_exact
+#print axioms CglmpMonogamy.w9_AC_exact
+#print axioms CglmpMonogamy.d3_kgm9_violates_monogamy
+#print axioms CglmpMonogamy.d3_kgm9_small_violates_monogamy
+#print axioms CglmpMonogamy.shared_settings_regrouping
+#print axioms CglmpMonogamy.shared_settings_sum_bound
+#print axioms CglmpMonogamy.symmetric_extension_no_violation
+#print axioms CglmpMonogamy.d2_opposite_shift_is_common
+#print axioms CglmpMonogamy.d_ge_3_opposite_shift_distinct
+#print axioms CglmpMonogamy.lhv_bound_d2_can
+#print axioms CglmpMonogamy.lhv_bound_d3_can
+#print axioms CglmpMonogamy.lhv_bound_d3_opp
+#print axioms CglmpMonogamy.lhv_bound_d4_can
+#print axioms CglmpMonogamy.lhv_bound_d4_opp

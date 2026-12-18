@@ -1,0 +1,820 @@
+"""Zero-float exact and FLINT-Arb rigorous certification of CGLMP_d monogamy disproof (all d >= 3).
+
+AST (0, 0, 0) invariant: zero float literals, zero float/complex builtins, zero numpy/scipy/math floats.
+"""
+import ast
+import json
+import os
+from fractions import Fraction
+from math import factorial
+import sympy as sp
+from flint import arb, acb, ctx
+
+from witnesses import (
+    W_D3_HOUSEHOLDER,
+    W_D3_KGM9,
+    W_D3_KGM9_SMALL,
+    W_SMALL_D,
+    BERNSTEIN_DEG5_COEFFS,
+)
+
+ctx.dps = 80  # > 256-bit Arb ball precision
+
+
+def stage0_ast_audit():
+    """Verify AST (0, 0, 0) on this script and witnesses.py."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    forbidden_calls = {"float", "complex"}
+    forbidden_mods = {"numpy", "scipy", "cmath"}
+    for fname in ("verify_zero_float.py", "witnesses.py"):
+        path = os.path.join(base, fname)
+        with open(path, "r", encoding="utf-8") as fh:
+            tree = ast.parse(fh.read(), filename=fname)
+        float_lits = 0
+        float_calls = 0
+        float_imps = 0
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, (float, complex)):
+                float_lits += 1
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.func.id in forbidden_calls:
+                    float_calls += 1
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".")[0] in forbidden_mods:
+                        float_imps += 1
+            elif isinstance(node, ast.ImportFrom):
+                if node.module and node.module.split(".")[0] in forbidden_mods:
+                    float_imps += 1
+        assert (float_lits, float_calls, float_imps) == (0, 0, 0), (
+            f"AST audit failed on {fname}: {(float_lits, float_calls, float_imps)}"
+        )
+    print("[Stage 0] AST (0, 0, 0) audit PASSED on verify_zero_float.py and witnesses.py")
+
+
+def arb_frac(q):
+    """Convert int or Fraction or SymPy Rational to exact Arb ball."""
+    if isinstance(q, int):
+        return arb(q)
+    if isinstance(q, Fraction):
+        return arb(q.numerator) / arb(q.denominator)
+    if isinstance(q, sp.Rational):
+        return arb(int(q.p)) / arb(int(q.q))
+    raise TypeError(f"Unsupported exact type: {type(q)}")
+
+
+def stage1_d3_householder():
+    """Theorem 1(a): Exact Q(sqrt(3)) verification of d=3 Householder witness."""
+    U = [
+        [Fraction(1, 3) if i == j else Fraction(-2, 3) for j in range(3)]
+        for i in range(3)
+    ]
+    for i in range(3):
+        for j in range(3):
+            dot = sum(U[i][k] * U[j][k] for k in range(3))
+            assert dot == (Fraction(1) if i == j else Fraction(0))
+            sq = sum(U[i][k] * U[k][j] for k in range(3))
+            assert sq == (Fraction(1) if i == j else Fraction(0))
+
+    w = [Fraction(v) for v in W_D3_HOUSEHOLDER]
+    assert len(w) == 27
+    norm2 = sum(v * v for v in w)
+    assert norm2 == Fraction(352)
+
+    for a in range(3):
+        for b in range(3):
+            for c in range(3):
+                sw = sum(U[a][ap] * w[ap * 9 + c * 3 + b] for ap in range(3))
+                assert sw == w[a * 9 + b * 3 + c], "S-symmetry failed"
+                assert w[(2 - a) * 9 + (2 - b) * 3 + (2 - c)] == -w[a * 9 + b * 3 + c]
+
+    a_ab = Fraction(0)
+    b_ab = Fraction(0)
+    for a in range(3):
+        for b in range(3):
+            for c in range(3):
+                w1 = w[a * 9 + b * 3 + c]
+                for ap in range(3):
+                    r = ap - a
+                    if r == 0:
+                        continue
+                    bp = b + r
+                    if 0 <= bp < 3:
+                        w2 = w[ap * 9 + bp * 3 + c]
+                        if abs(r) == 2:
+                            a_ab += Fraction(2) * w1 * w2
+                        else:
+                            b_ab += Fraction(2, 3) * w1 * w2
+    assert a_ab == Fraction(388)
+    assert b_ab == Fraction(184)
+
+    wt = [Fraction(0)] * 27
+    for a in range(3):
+        for b in range(3):
+            for c in range(3):
+                wt[a * 9 + b * 3 + c] = sum(U[a][ap] * w[ap * 9 + b * 3 + c] for ap in range(3))
+    a_ac = Fraction(0)
+    b_ac = Fraction(0)
+    for a in range(3):
+        for b in range(3):
+            for c in range(3):
+                w1 = wt[a * 9 + b * 3 + c]
+                for ap in range(3):
+                    r = ap - a
+                    if r == 0:
+                        continue
+                    cp = c + r
+                    if 0 <= cp < 3:
+                        w2 = wt[ap * 9 + b * 3 + cp]
+                        if abs(r) == 2:
+                            a_ac += Fraction(2) * w1 * w2
+                        else:
+                            b_ac += Fraction(2, 3) * w1 * w2
+    assert a_ac == a_ab and b_ac == b_ab
+
+    assert a_ab / norm2 == Fraction(97, 88)
+    assert b_ab / norm2 == Fraction(46, 88)
+    assert 3 * (46 ** 2) == 6348 and 79 ** 2 == 6241 and 6348 > 6241
+
+    rho_AB = [[Fraction(0)] * 9 for _ in range(9)]
+    rho_AC = [[Fraction(0)] * 9 for _ in range(9)]
+    for a1 in range(3):
+        for b1 in range(3):
+            for a2 in range(3):
+                for b2 in range(3):
+                    rho_AB[a1 * 3 + b1][a2 * 3 + b2] = sum(
+                        w[a1 * 9 + b1 * 3 + c] * w[a2 * 9 + b2 * 3 + c] for c in range(3)
+                    ) / norm2
+                    rho_AC[a1 * 3 + b1][a2 * 3 + b2] = sum(
+                        w[a1 * 9 + b * 3 + b1] * w[a2 * 9 + b * 3 + b2] for b in range(3)
+                    ) / norm2
+    diff_exists = False
+    for a1 in range(3):
+        for c1 in range(3):
+            for a2 in range(3):
+                for c2 in range(3):
+                    conj_val = sum(
+                        U[a1][p] * rho_AB[p * 3 + c1][q * 3 + c2] * U[a2][q]
+                        for p in range(3)
+                        for q in range(3)
+                    )
+                    assert conj_val == rho_AC[a1 * 3 + c1][a2 * 3 + c2]
+                    if rho_AB[a1 * 3 + c1][a2 * 3 + c2] != rho_AC[a1 * 3 + c1][a2 * 3 + c2]:
+                        diff_exists = True
+    assert diff_exists, "rho_AB and rho_AC must be distinct!"
+
+    val_arb = (arb(97) + arb(46) * arb(3).sqrt()) / arb(88)
+    assert val_arb > arb(2)
+    print(f"[Stage 1] Theorem 1(a) d=3 Householder PASSED: exact (97 + 46*sqrt(3))/88 = {val_arb.str(20)} > 2")
+    return {"exact_num_rat": 97, "exact_num_s3": 46, "exact_den": 88, "norm2": 352, "val_str": val_arb.str(25)}
+
+
+def stage2_d3_kgm12():
+    """Theorem 1(b): Exact Q(sqrt(3), i) verification of d=3 KGM 12-angle 9-state witness."""
+    pi = sp.pi
+    w3 = sp.Rational(-1, 2) + sp.I * sp.sqrt(3) / 2
+    from sympy.physics.quantum import TensorProduct
+
+    def build_B_sym(phi1, phi2, vp1, vp2):
+        A_p = []
+        for phi in (phi1, phi2):
+            projs = []
+            for k in range(3):
+                v = sp.Matrix([sp.expand_complex(sp.exp(sp.I * phi[j])) * (w3 ** (j * k)) / sp.sqrt(3) for j in range(3)])
+                projs.append(sp.expand(v * v.H))
+            assert sp.simplify(sp.expand(sum(projs, sp.zeros(3, 3)) - sp.eye(3))) == sp.zeros(3, 3)
+            for k1 in range(3):
+                for k2 in range(3):
+                    prod = sp.simplify(sp.expand(projs[k1] * projs[k2]))
+                    assert sp.simplify(prod - (projs[k1] if k1 == k2 else sp.zeros(3, 3))) == sp.zeros(3, 3)
+            A_p.append(projs)
+        B_p = []
+        for vp in (vp1, vp2):
+            projs = []
+            for l in range(3):
+                v = sp.Matrix([sp.expand_complex(sp.exp(sp.I * vp[j])) * (w3 ** (-j * l)) / sp.sqrt(3) for j in range(3)])
+                projs.append(sp.expand(v * v.H))
+            assert sp.simplify(sp.expand(sum(projs, sp.zeros(3, 3)) - sp.eye(3))) == sp.zeros(3, 3)
+            B_p.append(projs)
+        B = sp.zeros(9, 9)
+        for a in range(3):
+            B += TensorProduct(A_p[0][a], B_p[0][a])
+            B += TensorProduct(A_p[1][a], B_p[0][(a + 1) % 3])
+            B += TensorProduct(A_p[1][a], B_p[1][a])
+            B += TensorProduct(A_p[0][a], B_p[1][a])
+            B -= TensorProduct(A_p[0][a], B_p[0][(a + 1) % 3])
+            B -= TensorProduct(A_p[1][a], B_p[0][a])
+            B -= TensorProduct(A_p[1][a], B_p[1][(a + 1) % 3])
+            B -= TensorProduct(A_p[0][a], B_p[1][(a - 1) % 3])
+        return sp.simplify(B)
+
+    v1c = [sp.Integer(0), pi / 6, pi / 3]
+    v2c = [sp.Integer(0), -pi / 6, -pi / 3]
+    B_can = build_B_sym([sp.Integer(0), sp.Integer(0), sp.Integer(0)], [sp.Integer(0), pi / 3, 2 * pi / 3], v1c, v2c)
+    B_kgm = build_B_sym([sp.Integer(0), 4 * pi / 3, pi / 3], [sp.Integer(0), sp.Integer(0), pi / 3], v1c, v2c)
+
+    M_AB = sp.zeros(9, 9)
+    M_AC = sp.zeros(9, 9)
+    for b in range(3):
+        for c in range(3):
+            a = (b + c) % 3
+            col = b * 3 + c
+            for bp in range(3):
+                ap = (bp + c) % 3
+                M_AB[bp * 3 + c, col] = B_can[ap * 3 + bp, a * 3 + b]
+            for cp in range(3):
+                ap = (b + cp) % 3
+                M_AC[b * 3 + cp, col] = B_kgm[ap * 3 + cp, a * 3 + c]
+
+    D = sp.diag(1, -sp.I, 1, 1, -sp.I, 1, 1, -sp.I, 1)
+    M_AB_g = sp.simplify(D.H * M_AB * D)
+    M_AC_g = sp.simplify(D.H * M_AC * D)
+
+    expected_edges = {(0, 1): 1, (0, 2): 1, (3, 5): -1, (4, 5): -1, (6, 7): 1, (6, 8): -2, (7, 8): -1}
+    for i in range(9):
+        for j in range(9):
+            key = (i, j) if i < j else (j, i)
+            exp_v = expected_edges.get(key, 0) if i != j else 0
+            assert sp.simplify(M_AC_g[i, j] - exp_v) == 0, f"M_AC_g[{i},{j}]={M_AC_g[i,j]} != {exp_v}"
+
+    w9 = sp.Matrix(W_D3_KGM9)
+    n9 = int((w9.T * w9)[0])
+    assert n9 == 429
+    ab9 = sp.simplify((w9.T * M_AB_g * w9)[0] / n9)
+    ac9 = sp.simplify((w9.T * M_AC_g * w9)[0] / n9)
+    assert sp.simplify(ab9 - (sp.Integer(144) + 84 * sp.sqrt(3)) / 143) == 0
+    assert ac9 == sp.Rational(288, 143)
+    assert 3 * (84 ** 2) == 21168 and 142 ** 2 == 20164 and 21168 > 20164
+    assert 288 > 2 * 143
+
+    ws = sp.Matrix(W_D3_KGM9_SMALL)
+    ns = int((ws.T * ws)[0])
+    assert ns == 229
+    abs_ = sp.simplify((ws.T * M_AB_g * ws)[0] / ns)
+    acs_ = sp.simplify((ws.T * M_AC_g * ws)[0] / ns)
+    assert sp.simplify(abs_ - (sp.Integer(216) + 140 * sp.sqrt(3)) / 229) == 0
+    assert acs_ == sp.Rational(460, 229)
+    assert 3 * (140 ** 2) == 58800 and 242 ** 2 == 58564 and 58800 > 58564
+
+    ab9_arb = (arb(144) + arb(84) * arb(3).sqrt()) / arb(143)
+    ac9_arb = arb(288) / arb(143)
+    print(f"[Stage 2] Theorem 1(b) d=3 KGM-12angle PASSED: <AB>={ab9_arb.str(20)}, <AC>=288/143={ac9_arb.str(20)}")
+    return {
+        "w9_norm2": 429,
+        "w9_ab_str": ab9_arb.str(25),
+        "w9_ac_str": ac9_arb.str(25),
+        "ws_norm2": 229,
+    }
+
+
+def stage3_raw_projector_and_lhv_checks():
+    """Verify raw Fourier projector formulas for B_d^can and B_d^opp in Arb (d=2..6) + exact LHV bound = 2 (d=2..4)."""
+    for d in (2, 3, 4):
+        for s1, s2 in ((0, 0), (-1, 1)):
+            best_lhv = Fraction(-1000)
+            for a1 in range(d):
+                for a2 in range(d):
+                    a1p = (a1 + s1) % d
+                    a2p = (a2 + s2) % d
+                    for b1 in range(d):
+                        for b2 in range(d):
+                            val = Fraction(0)
+                            for k in range(d // 2):
+                                w = Fraction(1) - Fraction(2 * k, d - 1)
+                                if (a1p - b1) % d == k:
+                                    val += w
+                                if (b1 - a2p) % d == (k + 1) % d:
+                                    val += w
+                                if (a2p - b2) % d == k:
+                                    val += w
+                                if (b2 - a1p) % d == k:
+                                    val += w
+                                if (a1p - b1) % d == (-k - 1) % d:
+                                    val -= w
+                                if (b1 - a2p) % d == (-k) % d:
+                                    val -= w
+                                if (a2p - b2) % d == (-k - 1) % d:
+                                    val -= w
+                                if (b2 - a1p) % d == (-k - 1) % d:
+                                    val -= w
+                            if val > best_lhv:
+                                best_lhv = val
+            assert best_lhv == Fraction(2), f"LHV bound failed for d={d}, shifts={(s1,s2)}: {best_lhv}"
+
+    pi_a = arb.pi()
+    tol = arb(10) ** (-60)
+    for d in (2, 3, 4, 5, 6):
+        alphas = [Fraction(0), Fraction(1, 2)]
+        betas = [Fraction(1, 4), Fraction(-1, 4)]
+        A_p = []
+        for x in range(2):
+            projs = []
+            for k in range(d):
+                vec = [
+                    (acb(0, 2) * pi_a * arb(j) * (arb(k) + arb_frac(alphas[x])) / arb(d)).exp() / arb(d).sqrt()
+                    for j in range(d)
+                ]
+                projs.append([[vec[r] * vec[c].conjugate() for c in range(d)] for r in range(d)])
+            A_p.append(projs)
+        B_p = []
+        for y in range(2):
+            projs = []
+            for l in range(d):
+                vec = [
+                    (acb(0, 2) * pi_a * arb(j) * (arb(-l) + arb_frac(betas[y])) / arb(d)).exp() / arb(d).sqrt()
+                    for j in range(d)
+                ]
+                projs.append([[vec[r] * vec[c].conjugate() for c in range(d)] for r in range(d)])
+            B_p.append(projs)
+
+        def build_op_acb(A_list, B_list):
+            M = [[acb(0) for _ in range(d * d)] for _ in range(d * d)]
+            for k in range(d // 2):
+                w = arb_frac(Fraction(1) - Fraction(2 * k, d - 1))
+                pairs = [
+                    (0, 0, -k, 1),
+                    (1, 0, k + 1, 1),
+                    (1, 1, -k, 1),
+                    (0, 1, k, 1),
+                    (0, 0, k + 1, -1),
+                    (1, 0, -k, -1),
+                    (1, 1, k + 1, -1),
+                    (0, 1, -k - 1, -1),
+                ]
+                for x, y, sh, sgn in pairs:
+                    coeff = w * arb(sgn)
+                    for a in range(d):
+                        b_out = (a + sh) % d
+                        Pa = A_list[x][a]
+                        Pb = B_list[y][b_out]
+                        for jp in range(d):
+                            for j in range(d):
+                                pa_v = Pa[jp][j]
+                                for kp in range(d):
+                                    for kv in range(d):
+                                        M[jp * d + kp][j * d + kv] += coeff * pa_v * Pb[kp][kv]
+            return M
+
+        A_opp = [[A_p[0][(a - 1) % d] for a in range(d)], [A_p[1][(a + 1) % d] for a in range(d)]]
+        B_can_acb = build_op_acb(A_p, B_p)
+        B_opp_acb = build_op_acb(A_opp, B_p)
+
+        cd_arb = [arb(0)] + [arb(2) / (arb(d - 1) * (pi_a * arb(r) / arb(2 * d)).cos()) for r in range(1, d)]
+        for jp in range(d):
+            for kp in range(d):
+                for j in range(d):
+                    for k in range(d):
+                        dj = jp - j
+                        dk = kp - k
+                        if dj == dk and dj != 0:
+                            exp_can = acb(cd_arb[abs(dj)], 0)
+                        else:
+                            exp_can = acb(0)
+                        assert abs(B_can_acb[jp * d + kp][j * d + k] - exp_can) < tol
+
+                        if dj == dk and dj != 0:
+                            r = abs(dj)
+                            exp_opp = acb(cd_arb[r] * (arb(2) * pi_a * arb(r) / arb(d)).cos(), 0)
+                        elif (dj - dk) == d and dj > 0:
+                            r = dj
+                            exp_opp = acb(0, -cd_arb[d - r] * (arb(2) * pi_a * arb(r) / arb(d)).sin())
+                        elif (dk - dj) == d and dj < 0:
+                            r = -dj
+                            exp_opp = acb(0, cd_arb[d - r] * (arb(2) * pi_a * arb(r) / arb(d)).sin())
+                        else:
+                            exp_opp = acb(0)
+                        assert abs(B_opp_acb[jp * d + kp][j * d + k] - exp_opp) < tol
+    print("[Stage 3] Raw-projector closed-form identities (d=2..6) & exhaustive LHV=2 (d=2..4) PASSED")
+
+
+def build_faulhaber_polynomials():
+    """Stage 4: Exact SymPy Faulhaber 1D reduction for BERNSTEIN_DEG5_COEFFS."""
+    deg = 5
+    x, y, t, u = sp.symbols("x y t u", rational=True)
+    P = sp.Integer(0)
+    for (i, j, k), c in BERNSTEIN_DEG5_COEFFS.items():
+        if c == 0:
+            continue
+        cm = factorial(deg) // (factorial(i) * factorial(j) * factorial(k))
+        P += sp.Integer(c * cm) * x ** i * y ** j * (1 - x - y) ** k
+    P = sp.expand(P)
+
+    n_sym = sp.Symbol("n")
+    k_sym = sp.Symbol("k")
+    faul = {p: sp.expand(sp.summation(k_sym ** p, (k_sym, 0, n_sym))) for p in range(2 * deg + 3)}
+
+    def sum_tri(expr_bc, b_sym, c_sym, M_expr):
+        poly_b = sp.Poly(sp.expand(expr_bc), b_sym)
+        inner = sum(coeff * faul[p].subs(n_sym, M_expr - c_sym) for (p,), coeff in poly_b.terms())
+        poly_c = sp.Poly(sp.expand(inner), c_sym)
+        return sp.expand(sum(coeff * faul[q].subs(n_sym, M_expr) for (q,), coeff in poly_c.terms()))
+
+    b, c, r, d, bp = sp.symbols("b c r d bp")
+    xb = (b + sp.Rational(1, 2)) / d
+    yc = (c + sp.Rational(1, 2)) / d
+    P_bc = sp.expand(P.subs({x: xb, y: yc}) * d ** deg)
+    P_brc = sp.expand(P.subs({x: (b + r + sp.Rational(1, 2)) / d, y: yc}) * d ** deg)
+    P_bcr = sp.expand(P.subs({x: xb, y: (c + r + sp.Rational(1, 2)) / d}) * d ** deg)
+    P2_bcr = sp.expand(P.subs({x: 1 - xb, y: 1 - (c + r + sp.Rational(1, 2)) / d}) * d ** deg)
+
+    P2 = sp.expand(P_bc ** 2)
+    norm_poly = sp.expand((sum_tri(P2, b, c, d - 1) + sum_tri(P2, b, c, d - 2)).subs(d, 1 / u) * u ** (2 * deg + 2))
+    G_AB = sp.expand(
+        (sum_tri(sp.expand(P_bc * P_brc), b, c, d - 1 - r) + sum_tri(sp.expand(P_bc * P_brc), b, c, d - 2 - r)).subs(
+            {r: t / u, d: 1 / u}
+        )
+        * u ** (2 * deg + 2)
+    )
+    G_cos = sp.expand(
+        (sum_tri(sp.expand(P_bc * P_bcr), b, c, d - 1 - r) + sum_tri(sp.expand(P_bc * P_bcr), b, c, d - 2 - r)).subs(
+            {r: t / u, d: 1 / u}
+        )
+        * u ** (2 * deg + 2)
+    )
+    expr_sin = sp.expand(sp.expand(P_bc * P2_bcr).subs(b, d - r - c + bp))
+    inner_sin = sum(coeff * faul[p].subs(n_sym, r - 1) for (p,), coeff in sp.Poly(expr_sin, bp).terms())
+    gsin = sum(coeff * faul[q].subs(n_sym, d - 1 - r) for (q,), coeff in sp.Poly(sp.expand(inner_sin), c).terms())
+    G_sin = sp.expand(gsin.subs({r: t / u, d: 1 / u}) * u ** (2 * deg + 2))
+
+    p_N = sp.Poly(norm_poly, u)
+    p_AB = sp.Poly(G_AB, u)
+    p_cos = sp.Poly(G_cos, u)
+    p_sin = sp.Poly(G_sin, u)
+    for poly_u in (p_N, p_AB, p_cos, p_sin):
+        for (pw,), _ in poly_u.terms():
+            assert pw % 2 == 0, f"Unexpected odd power u^{pw}!"
+
+    assert sp.simplify(G_AB.subs(t, 1)) == 0
+    assert sp.simplify(G_cos.subs(t, 1)) == 0
+    assert sp.simplify(G_sin.subs(t, 1)) == 0
+    assert sp.simplify(G_sin.subs(t, 0)) == 0
+
+    I0 = p_N.nth(0)
+    assert I0 == sp.Rational(4309, 1386)
+    assert sp.simplify(p_AB.nth(0).subs(t, 0) - I0) == 0
+    assert sp.simplify(p_cos.nth(0).subs(t, 0) - I0) == 0
+    assert sp.simplify(sp.cancel(p_AB.nth(0) / (1 - t)).subs(t, 1)) == 0
+    assert sp.simplify(sp.cancel(p_cos.nth(0) / (1 - t)).subs(t, 1)) == 0
+
+    d_chk = 12
+    pi_a = arb.pi()
+    tol = arb(10) ** (-50)
+    X1 = [[arb(0)] * d_chk for _ in range(d_chk)]
+    X2 = [[arb(0)] * d_chk for _ in range(d_chk)]
+    P_terms = sp.Poly(P, x, y).terms()
+    for bi in range(d_chk):
+        xb_a = arb(2 * bi + 1) / arb(2 * d_chk)
+        xb_1 = arb(1) - xb_a
+        for ci in range(d_chk):
+            yc_a = arb(2 * ci + 1) / arb(2 * d_chk)
+            if bi + ci <= d_chk - 1:
+                val = arb(0)
+                for (px, py), cf in P_terms:
+                    val += arb_frac(cf) * (xb_a ** px) * (yc_a ** py)
+                X1[bi][ci] = val
+            else:
+                yc_1 = arb(1) - yc_a
+                val = arb(0)
+                for (px, py), cf in P_terms:
+                    val += arb_frac(cf) * (xb_1 ** px) * (yc_1 ** py)
+                X2[bi][ci] = val
+
+    n2_2d = sum(X1[bi][ci] ** 2 + X2[bi][ci] ** 2 for bi in range(d_chk) for ci in range(d_chk)) / arb(d_chk * d_chk)
+    n2_1d = arb_frac(norm_poly.subs(u, sp.Rational(1, d_chk)))
+    assert abs(n2_2d - n2_1d) < tol
+
+    cd_12 = [arb(0)] + [arb(2) / (arb(d_chk - 1) * (pi_a * arb(rr) / arb(2 * d_chk)).cos()) for rr in range(1, d_chk)]
+    ab_2d = arb(0)
+    ac_2d = arb(0)
+    for bi in range(d_chk):
+        for ci in range(d_chk):
+            if bi + ci <= d_chk - 1:
+                x1 = X1[bi][ci]
+                for bp_i in range(d_chk - ci):
+                    if bp_i != bi:
+                        ab_2d += x1 * X1[bp_i][ci] * cd_12[abs(bp_i - bi)]
+                for cp_i in range(d_chk):
+                    if cp_i == ci:
+                        continue
+                    r_abs = abs(cp_i - ci)
+                    if bi + cp_i <= d_chk - 1:
+                        ac_2d += x1 * X1[bi][cp_i] * cd_12[r_abs] * (arb(2) * pi_a * arb(r_abs) / arb(d_chk)).cos()
+                    else:
+                        ac_2d -= x1 * X2[bi][cp_i] * cd_12[r_abs] * (arb(2) * pi_a * arb(r_abs) / arb(d_chk)).sin()
+            else:
+                x2 = X2[bi][ci]
+                for bp_i in range(d_chk - ci, d_chk):
+                    if bp_i != bi:
+                        ab_2d += x2 * X2[bp_i][ci] * cd_12[abs(bp_i - bi)]
+                for cp_i in range(d_chk):
+                    if cp_i == ci:
+                        continue
+                    r_abs = abs(cp_i - ci)
+                    if bi + cp_i >= d_chk:
+                        ac_2d += x2 * X2[bi][cp_i] * cd_12[r_abs] * (arb(2) * pi_a * arb(r_abs) / arb(d_chk)).cos()
+                    else:
+                        ac_2d -= x2 * X1[bi][cp_i] * cd_12[r_abs] * (arb(2) * pi_a * arb(r_abs) / arb(d_chk)).sin()
+    ab_2d /= arb(d_chk * d_chk)
+    ac_2d /= arb(d_chk * d_chk)
+
+    ab_1d = arb(0)
+    ac_1d = arb(0)
+    for rr in range(1, d_chk):
+        t_q = sp.Rational(rr, d_chk)
+        u_q = sp.Rational(1, d_chk)
+        ab_1d += arb(2) * cd_12[rr] * arb_frac(G_AB.subs({t: t_q, u: u_q}))
+        ac_1d += arb(2) * cd_12[rr] * (
+            (arb(2) * pi_a * arb(rr) / arb(d_chk)).cos() * arb_frac(G_cos.subs({t: t_q, u: u_q}))
+            - (arb(2) * pi_a * arb(rr) / arb(d_chk)).sin() * arb_frac(G_sin.subs({t: t_q, u: u_q}))
+        )
+    assert abs(ab_2d - ab_1d) < tol
+    assert abs(ac_2d - ac_1d) < tol
+    print("[Stage 4] Exact Faulhaber 1D reduction, evenness, (1-t) divisibility & d=12 2D-vs-1D identity PASSED")
+    return t, u, p_N, p_AB, p_cos, p_sin
+
+
+def arb_poly_eval(poly_t, x_arb):
+    """Evaluate a SymPy Poly in t at an Arb ball x_arb via Horner's method."""
+    coeffs = poly_t.all_coeffs()
+    res = arb(0)
+    for cf in coeffs:
+        res = res * x_arb + arb_frac(cf)
+    return res
+
+
+def sinc_halfpi_jet(s_arb):
+    """Return rigorous Arb enclosures (g, g', g'') for g(s) = sin((pi/2)*s)/s on s in [0, 1/2]."""
+    assert s_arb.lower() >= arb(0) and s_arb.upper() <= arb(1) / arb(2)
+    half_pi = arb.pi() / arb(2)
+    N = 18
+    s2 = s_arb * s_arb
+    g0 = arb(0)
+    g1 = arb(0)
+    g2 = arb(0)
+    hp_pow = half_pi
+    s_pow_0 = arb(1)
+    for k in range(N):
+        sgn = arb(1) if k % 2 == 0 else arb(-1)
+        term_c = sgn * hp_pow / arb(factorial(2 * k + 1))
+        g0 += term_c * s_pow_0
+        if k >= 1:
+            g1 += term_c * arb(2 * k) * (s_arb ** (2 * k - 1))
+            g2 += term_c * arb(2 * k * (2 * k - 1)) * (s_arb ** (2 * k - 2))
+        hp_pow *= half_pi * half_pi
+        s_pow_0 *= s2
+    hp_tail = (half_pi ** (2 * N + 1)) / arb(factorial(2 * N + 1))
+    r0 = hp_tail * (arb(1) / arb(2)) ** (2 * N) * arb(2)
+    r1 = hp_tail * arb(2 * N) * (arb(1) / arb(2)) ** (2 * N - 1) * arb(2)
+    r2 = hp_tail * arb(2 * N * (2 * N - 1)) * (arb(1) / arb(2)) ** (2 * N - 2) * arb(2)
+    return g0 + arb(0, r0), g1 + arb(0, r1), g2 + arb(0, r2)
+
+
+def inv_sinc_halfpi_jet(t_arb, near_one):
+    """Return rigorous Arb enclosures (phi, phi', phi'') wrt t for phi(t) = (1 - t) / cos((pi/2)*t)."""
+    half_pi = arb.pi() / arb(2)
+    if near_one:
+        s = arb(1) - t_arb
+        g, gp, gpp = sinc_halfpi_jet(s)
+        phi = arb(1) / g
+        phip = gp / (g * g)
+        phipp = (arb(2) * gp * gp - g * gpp) / (g * g * g)
+        return phi, phip, phipp
+    else:
+        u = arb(1) - t_arb
+        c = (half_pi * t_arb).cos()
+        sn = (half_pi * t_arb).sin()
+        sec = arb(1) / c
+        secp = half_pi * sn / (c * c)
+        secpp = (half_pi * half_pi) * (arb(1) + sn * sn) / (c * c * c)
+        phi = u * sec
+        phip = -sec + u * secp
+        phipp = arb(-2) * secp + u * secpp
+        return phi, phip, phipp
+
+
+def stage5_and_6_certify_all_d(t, u, p_N, p_AB, p_cos, p_sin):
+    """Stage 5: Rigorous Arb continuum integrals + C^2 bounds -> certified d_0.
+    Stage 6: Direct Arb certification of ALL finite 4 <= d < d_0.
+    """
+    two_pi = arb(2) * arb.pi()
+    I0 = arb_frac(p_N.nth(0))
+
+    Q_AB = {}
+    Q_cos = {}
+    Q_sin = {}
+    for j in (0, 2, 4, 6, 8, 10):
+        Q_AB[j] = sp.Poly(sp.cancel(p_AB.nth(j) / (1 - t)), t)
+        Q_cos[j] = sp.Poly(sp.cancel(p_cos.nth(j) / (1 - t)), t)
+        Q_sin[j] = sp.Poly(sp.cancel(p_sin.nth(j) / (1 - t)), t)
+
+    Q_AB_0_d1 = sp.Poly(sp.diff(Q_AB[0].as_expr(), t), t)
+    Q_AB_0_d2 = sp.Poly(sp.diff(Q_AB[0].as_expr(), t, 2), t)
+    Q_cos_0_d1 = sp.Poly(sp.diff(Q_cos[0].as_expr(), t), t)
+    Q_cos_0_d2 = sp.Poly(sp.diff(Q_cos[0].as_expr(), t, 2), t)
+    Q_sin_0_d1 = sp.Poly(sp.diff(Q_sin[0].as_expr(), t), t)
+    Q_sin_0_d2 = sp.Poly(sp.diff(Q_sin[0].as_expr(), t, 2), t)
+
+    def eval_h0_jet(t_ball, near_one):
+        phi, phip, phipp = inv_sinc_halfpi_jet(t_ball, near_one)
+        q = arb_poly_eval(Q_AB[0], t_ball)
+        qp = arb_poly_eval(Q_AB_0_d1, t_ball)
+        qpp = arb_poly_eval(Q_AB_0_d2, t_ball)
+        hAB = arb(4) * q * phi
+        hAB_pp = arb(4) * (qpp * phi + arb(2) * qp * phip + q * phipp)
+
+        cs = (two_pi * t_ball).cos()
+        sn = (two_pi * t_ball).sin()
+        qc = arb_poly_eval(Q_cos[0], t_ball)
+        qcp = arb_poly_eval(Q_cos_0_d1, t_ball)
+        qcpp = arb_poly_eval(Q_cos_0_d2, t_ball)
+        qs = arb_poly_eval(Q_sin[0], t_ball)
+        qsp = arb_poly_eval(Q_sin_0_d1, t_ball)
+        qspp = arb_poly_eval(Q_sin_0_d2, t_ball)
+        F = cs * qc - sn * qs
+        Fp = cs * (qcp - two_pi * qs) - sn * (qsp + two_pi * qc)
+        Fpp = (
+            cs * (qcpp - arb(2) * two_pi * qsp - (two_pi * two_pi) * qc)
+            - sn * (qspp + arb(2) * two_pi * qcp - (two_pi * two_pi) * qs)
+        )
+        hAC = arb(4) * F * phi
+        hAC_pp = arb(4) * (Fpp * phi + arb(2) * Fp * phip + F * phipp)
+        return hAB, hAB_pp, hAC, hAC_pp
+
+    K = 1600
+    assert K % 2 == 0
+    M2_AB = arb(0)
+    M2_AC = arb(0)
+    int_AB_sum = arb(0)
+    int_AC_sum = arb(0)
+    B_AB = {j: arb(0) for j in (2, 4, 6, 8, 10)}
+    B_AC = {j: arb(0) for j in (2, 4, 6, 8, 10)}
+
+    for idx in range(K):
+        near_one = idx >= K // 2
+        mid = arb(2 * idx + 1) / arb(2 * K)
+        rad = arb(1) / arb(2 * K)
+        t_box = arb(mid, rad)
+
+        _, ab_pp_box, _, ac_pp_box = eval_h0_jet(t_box, near_one)
+        ab_pp_ub = abs(ab_pp_box).upper()
+        ac_pp_ub = abs(ac_pp_box).upper()
+        if ab_pp_ub > M2_AB:
+            M2_AB = ab_pp_ub
+        if ac_pp_ub > M2_AC:
+            M2_AC = ac_pp_ub
+
+        ab_mid, _, ac_mid, _ = eval_h0_jet(mid, near_one)
+        int_AB_sum += ab_mid
+        int_AC_sum += ac_mid
+
+        phi_box, _, _ = inv_sinc_halfpi_jet(t_box, near_one)
+        cs_box = (two_pi * t_box).cos()
+        sn_box = (two_pi * t_box).sin()
+        for j in (2, 4, 6, 8, 10):
+            hab_j = arb(4) * arb_poly_eval(Q_AB[j], t_box) * phi_box
+            hac_j = arb(4) * (cs_box * arb_poly_eval(Q_cos[j], t_box) - sn_box * arb_poly_eval(Q_sin[j], t_box)) * phi_box
+            u1 = abs(hab_j).upper()
+            u2 = abs(hac_j).upper()
+            if u1 > B_AB[j]:
+                B_AB[j] = u1
+            if u2 > B_AC[j]:
+                B_AC[j] = u2
+
+    I_AB = int_AB_sum / arb(K) + arb(0, M2_AB / arb(24 * K * K))
+    I_AC = int_AC_sum / arb(K) + arb(0, M2_AC / arb(24 * K * K))
+
+    gap_AB = (I_AB - arb(2) * I0).lower()
+    gap_AC = (I_AC - arb(2) * I0).lower()
+    assert gap_AB > arb(0) and gap_AC > arb(0)
+
+    d0 = None
+    C_AB_final = None
+    C_AC_final = None
+    C_N_final = None
+    for d_cand in range(20, 500):
+        C_N = arb(0)
+        C_AB = M2_AB / arb(12)
+        C_AC = M2_AC / arb(12)
+        for j in (2, 4, 6, 8, 10):
+            scale_d = arb(d_cand) ** (j - 2)
+            C_N += abs(arb_frac(p_N.nth(j))) / scale_d
+            C_AB += B_AB[j] / scale_d
+            C_AC += B_AC[j] / scale_d
+        lhs_AB = arb(d_cand * d_cand) * gap_AB
+        rhs_AB = (C_AB + arb(2) * C_N).upper()
+        lhs_AC = arb(d_cand * d_cand) * gap_AC
+        rhs_AC = (C_AC + arb(2) * C_N).upper()
+        if lhs_AB > rhs_AB and lhs_AC > rhs_AC:
+            d0 = d_cand
+            C_AB_final = C_AB.upper()
+            C_AC_final = C_AC.upper()
+            C_N_final = C_N.upper()
+            break
+    assert d0 is not None, "Failed to find certified d0 < 500!"
+    print(
+        f"[Stage 5] Rigorous Arb continuum certification PASSED:\n"
+        f"    I0 = 4309/1386 = {I0.str(18)}\n"
+        f"    I_AB/I0 = {(I_AB / I0).str(18)},  I_AC/I0 = {(I_AC / I0).str(18)}\n"
+        f"    M2_AB <= {M2_AB.str(10)}, M2_AC <= {M2_AC.str(10)}\n"
+        f"    C_AB <= {C_AB_final.str(10)}, C_AC <= {C_AC_final.str(10)}, C_N <= {C_N_final.str(10)}\n"
+        f"    CERTIFIED THRESHOLD: d_0 = {d0} (holds rigorously for ALL integers d >= {d0}!)"
+    )
+
+    pi_a = arb.pi()
+    small_d_cert = {}
+    for d in range(4, 12):
+        W = W_SMALL_D[d]
+        cd = [arb(0)] + [arb(2) / (arb(d - 1) * (pi_a * arb(rr) / arb(2 * d)).cos()) for rr in range(1, d)]
+        kcos = [arb(0)] + [cd[rr] * (arb(2) * pi_a * arb(rr) / arb(d)).cos() for rr in range(1, d)]
+        ksin = [arb(0)] + [cd[rr] * (arb(2) * pi_a * arb(rr) / arb(d)).sin() for rr in range(1, d)]
+        n2 = sum(W[b][c] * W[b][c] for b in range(d) for c in range(d))
+        num_ab = arb(0)
+        num_ac = arb(0)
+        for b in range(d):
+            for c in range(d):
+                w1 = arb(W[b][c])
+                in_n1 = b + c <= d - 1
+                if in_n1:
+                    for bp in range(d - c):
+                        if bp != b:
+                            num_ab += w1 * arb(W[bp][c]) * cd[abs(bp - b)]
+                    for cp in range(d):
+                        if cp == c:
+                            continue
+                        r = abs(cp - c)
+                        if b + cp <= d - 1:
+                            num_ac += w1 * arb(W[b][cp]) * kcos[r]
+                        else:
+                            num_ac -= w1 * arb(W[b][cp]) * ksin[r]
+                else:
+                    for bp in range(d - c, d):
+                        if bp != b:
+                            num_ab += w1 * arb(W[bp][c]) * cd[abs(bp - b)]
+                    for cp in range(d):
+                        if cp == c:
+                            continue
+                        r = abs(cp - c)
+                        if b + cp >= d:
+                            num_ac += w1 * arb(W[b][cp]) * kcos[r]
+                        else:
+                            num_ac -= w1 * arb(W[b][cp]) * ksin[r]
+        eab = num_ab / arb(n2)
+        eac = num_ac / arb(n2)
+        assert eab > arb(2) and eac > arb(2), f"Failed at d={d}: AB={eab}, AC={eac}"
+        small_d_cert[d] = {"norm2": n2, "ab": eab.str(20), "ac": eac.str(20)}
+
+    med_d_cert = {}
+    Q_AB_raw = {j: sp.Poly(p_AB.nth(j), t) for j in (0, 2, 4, 6, 8, 10)}
+    Q_cos_raw = {j: sp.Poly(p_cos.nth(j), t) for j in (0, 2, 4, 6, 8, 10)}
+    Q_sin_raw = {j: sp.Poly(p_sin.nth(j), t) for j in (0, 2, 4, 6, 8, 10)}
+    for d in range(12, d0):
+        u_a = arb(1) / arb(d)
+        n2_a = sum(arb_frac(p_N.nth(j)) * (u_a ** j) for j in (0, 2, 4, 6, 8, 10))
+        num_ab = arb(0)
+        num_ac = arb(0)
+        for rr in range(1, d):
+            t_a = arb(rr) / arb(d)
+            c_r = arb(2) / (arb(d - 1) * (pi_a * t_a / arb(2)).cos())
+            gab = sum(arb_poly_eval(Q_AB_raw[j], t_a) * (u_a ** j) for j in (0, 2, 4, 6, 8, 10))
+            gcos = sum(arb_poly_eval(Q_cos_raw[j], t_a) * (u_a ** j) for j in (0, 2, 4, 6, 8, 10))
+            gsin = sum(arb_poly_eval(Q_sin_raw[j], t_a) * (u_a ** j) for j in (0, 2, 4, 6, 8, 10))
+            num_ab += arb(2) * c_r * gab
+            num_ac += arb(2) * c_r * ((two_pi * t_a).cos() * gcos - (two_pi * t_a).sin() * gsin)
+        eab = num_ab / n2_a
+        eac = num_ac / n2_a
+        assert eab > arb(2) and eac > arb(2), f"Failed at d={d}: AB={eab}, AC={eac}"
+        if d in (12, 16, 20, 30, 40, 50, 60, d0 - 1):
+            med_d_cert[d] = {"ab": eab.str(20), "ac": eac.str(20)}
+
+    print(f"[Stage 6] Direct FLINT-Arb certification PASSED for ALL finite 4 <= d <= {d0 - 1}!")
+    return {
+        "d0": d0,
+        "I0_str": I0.str(25),
+        "I_AB_over_I0": (I_AB / I0).str(25),
+        "I_AC_over_I0": (I_AC / I0).str(25),
+        "M2_AB_ub": M2_AB.str(12),
+        "M2_AC_ub": M2_AC.str(12),
+        "C_AB_ub": C_AB_final.str(12),
+        "C_AC_ub": C_AC_final.str(12),
+        "C_N_ub": C_N_final.str(12),
+        "small_d": small_d_cert,
+        "med_d_samples": med_d_cert,
+    }
+
+
+def main():
+    stage0_ast_audit()
+    r1 = stage1_d3_householder()
+    r2 = stage2_d3_kgm12()
+    stage3_raw_projector_and_lhv_checks()
+    t, u, p_N, p_AB, p_cos, p_sin = build_faulhaber_polynomials()
+    r56 = stage5_and_6_certify_all_d(t, u, p_N, p_AB, p_cos, p_sin)
+    out = {"theorem1a": r1, "theorem1b": r2, "theorem2": r56}
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certified_results.json")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=2)
+    print("ZERO_FLOAT_ALL_PASS")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+name = "CglmpMonogamy"
+version = "1.0.0"
+defaultTargets = ["CglmpMonogamy"]
+
+[[lean_lib]]
+name = "CglmpMonogamy"
+moreLeanArgs = ["-DwarningAsError=true"]
